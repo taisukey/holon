@@ -121,6 +121,18 @@ Wikimedia Commons (credits in `demo-img/CREDITS.md`).
 Options: `size` (default 560), `palette` (branch colours, used as
 signs), `strings` (UI labels; English by default — load `holon.ja.js` after `holon.js` and pass `holon.jaStrings` for Japanese), `hash` (default true). It also loads as a CommonJS module (`require("holon")`).
 
+## Non-Features
+
+In order to stay small and focused, the following will not be added:
+
+- **No finished deliverables.** No reports, orders or documents are generated. The library ends at handing over: views, diffs, marks and decision lists that your own tools continue from.
+- **No framework wrappers in the core.** holon is one plain JavaScript file. React/Vue/etc. skins, if any, live outside the core.
+- **No data fetching, no server, no tracking.** You pass data in; nothing is sent anywhere.
+- **No silent data loss.** Input the library cannot use is reported (an error is thrown), never quietly dropped or rewritten.
+- **No new option without removing an existing one.** The option count is part of the signboard.
+- **No multi-parent graphs.** Single-parent trees only. A relation with several parents is keifu's seat.
+- **No composition at a glance.** Spreading the shares out as a fan to read at a glance is ohgi's seat. holon does one thing: examining a part as a whole.
+
 ## Measured, not promised
 
 From the keifu series measurement board (2026-12-06, Chromium,
