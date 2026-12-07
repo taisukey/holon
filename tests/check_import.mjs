@@ -55,7 +55,7 @@ const t4 = holon.fromRows([
 eq("multi-root wrapped", [t4.id, t4.children.length, total(t4)], ["__root__", 2, 3]);
 
 // 5. version
-eq("version", holon.version, "0.4.0");
+eq("version", holon.version, "0.5.0");
 
 console.log(fails ? `\n${fails} FAILURES` : "\nall passed");
 process.exit(fails ? 1 : 0);

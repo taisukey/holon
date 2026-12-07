@@ -10,11 +10,12 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 8.1 KB gzip** (`holon.js`, 25.1 KB raw) — plain
+- **One file, 9.6 KB gzip** (`holon.js`, 30.2 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
 - **Data in, as it is** — nested tree, parent–child rows (BOM shape), or CSV
+- **Marks and a decision list** — flag / decide / reject parts on the chart, export the list as CSV or JSON
 
 > Concept: holon — a thing that is at once a part and a whole,
 > opening out like a suehiro fan.
@@ -97,6 +98,8 @@ holon.mount(el, holon.fromCSV(csvText));
 | `holon.fromRows(rows)` | Builds a tree from parent–child rows |
 | `holon.fromCSV(text)` | Builds a tree from CSV text |
 | `holon.diffTrees(a, b)` | Compares two trees; returns a merged tree and a summary |
+| `holon.decisionList(tree, marks)` | The marked nodes as rows (key, name, path, mark, share) |
+| `holon.marksToCSV(rows)` | Those rows as CSV text |
 | option `diff: a` | Mounts b with a as the previous revision |
 
 Options: `size` (default 560), `palette` (branch colours, used as

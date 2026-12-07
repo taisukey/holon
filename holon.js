@@ -23,6 +23,8 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
+  var MARK_GLYPH = { flag: "？", decided: "✓", rejected: "×" };
+  var MARK_ORDER = [null, "flag", "decided", "rejected"];
   var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
                          "#7a6a9a", "#4f7d74", "#9a5a3c", "#5c6b8a"];
   var DEFAULT_STRINGS = {
@@ -38,7 +40,10 @@
     added: "追加",
     removed: "削除",
     changed: "変更",
-    before: "前"
+    before: "前",
+    decisionList: "決定リスト",
+    exportCSV: "CSVで書き出し",
+    exportJSON: "JSONで書き出し"
   };
 
   var cssDone = false;
@@ -65,6 +70,12 @@
       ".hl-pareto{font-weight:600;color:var(--hl-fg,#151516)!important}",
       ".hl-diffsum{font-weight:600;color:var(--hl-fg,#151516)!important}",
       ".hl-gone{stroke-dasharray:4 3}",
+      ".hl-mark{font:inherit;background:none;border:1px solid var(--hl-border,#15151633);border-radius:999px;min-width:22px;height:22px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}",
+      ".hl-mark[data-m='flag']{color:#e8481f;border-color:#e8481f}",
+      ".hl-mark[data-m='rejected']{color:#8a8a90}",
+      ".hl-marks{border-top:1px solid var(--hl-border,#15151622);margin-top:10px;padding-top:8px}",
+      ".hl-marks ul{margin:6px 0 0;padding:0;list-style:none}",
+      ".hl-marks li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}",
       ".hl-detail p{margin:2px 0;color:var(--hl-muted,#55555c)}",
       ".hl-detail ul{margin:6px 0 0;padding:0;list-style:none}",
       ".hl-detail li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--hl-border,#15151614)}",
@@ -92,6 +103,20 @@
     var size = opts.size || 560;
 
     var root = null, byId = {}, parentOf = {}, focusNode = null, selected = null, diffSummary = null;
+    // M3 marks: active only when opts.marks is passed (even if empty)
+    var markMode = !!opts.marks, marksState = {};
+    if (opts.marks) for (var mk in opts.marks) marksState[mk] = opts.marks[mk];
+    function keyOfNode(node) {
+      if (node.id != null && node.id !== "") return String(node.id);
+      return pathTo(node).map(function (n) { return n._label; }).join("/");
+    }
+    function cycleMark(key) {
+      var cur = marksState[key] || null;
+      var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
+      if (next) marksState[key] = next; else delete marksState[key];
+      if (opts.onMark) opts.onMark(key, next, marksState);
+      render();
+    }
 
     function index(node, parent, path) {
       node._id = node.id != null ? String(node.id) : path;
@@ -262,7 +287,8 @@
             var t = document.createElementNS(NS, "text");
             t.setAttribute("x", pos[0]); t.setAttribute("y", pos[1] + 4); t.setAttribute("class", "hl-lab");
             var lab = kid._label;
-            t.textContent = lab.length > 9 ? lab.slice(0, 8) + "…" : lab;
+            var mg = markMode ? MARK_GLYPH[marksState[keyOfNode(kid)]] : null;
+            t.textContent = (lab.length > 9 ? lab.slice(0, 8) + "…" : lab) + (mg ? " " + mg : "");
             svg.appendChild(t);
           }
           draw(kid, a, a + span, depth + 1);
@@ -336,7 +362,13 @@
           else if (kid._diff === "changed" && n._prevTotal) val = fmtPct(n._total ? kid._total / n._total : 0) + "（" + strings.before + " " + fmtPct((kid._prevTotal || 0) / n._prevTotal) + "）";
           else if (kid._diff === "new") val = fmtPct(n._total ? kid._total / n._total : 0) + "（" + strings.added + "）";
           else val = fmtPct(n._total ? kid._total / n._total : 0);
-          html += "<li><button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button><span>" +
+          var chip = "";
+          if (markMode) {
+            var kk = keyOfNode(kid), mm = marksState[kk];
+            chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "'" +
+              (mm ? " data-m='" + mm + "'" : "") + ">" + (MARK_GLYPH[mm] || "・") + "</button> ";
+          }
+          html += "<li><span>" + chip + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
             esc(val) + "</span></li>";
         });
         html += "</ul>";
@@ -346,6 +378,17 @@
       if (focusNode._parent) html += "<button type='button' data-act='up'>" + esc(strings.up) + "</button>";
       html += "</div>";
       if (focusNode._parent) html += "<p>" + esc(strings.upHint) + "</p>";
+      if (markMode) {
+        var drows = decisionList(root, marksState);
+        if (drows.length) {
+          html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + "（" + drows.length + "）</h3><ul>";
+          drows.forEach(function (r) {
+            html += "<li><span>" + esc(MARK_GLYPH[r.mark] + " " + r.name) + "</span><span>" + fmtPct(r.share) + "</span></li>";
+          });
+          html += "</ul><div class='hl-actions'><button type='button' data-exp='csv'>" + esc(strings.exportCSV) + "</button>" +
+            "<button type='button' data-exp='json'>" + esc(strings.exportJSON) + "</button></div></div>";
+        }
+      }
       detail.innerHTML = html;
       var btns = detail.querySelectorAll("button[data-focus]");
       for (var i = 0; i < btns.length; i++) (function (b) {
@@ -357,6 +400,24 @@
           if (b.getAttribute("data-act") === "focus") api.focus(n._id); else api.up();
         });
       })(acts[j]);
+      var chips = detail.querySelectorAll("button[data-mark]");
+      for (var c = 0; c < chips.length; c++) (function (b) {
+        b.addEventListener("click", function () { cycleMark(b.getAttribute("data-mark")); });
+      })(chips[c]);
+      var exps = detail.querySelectorAll("button[data-exp]");
+      for (var x = 0; x < exps.length; x++) (function (b) {
+        b.addEventListener("click", function () {
+          var rows = decisionList(root, marksState);
+          var isCsv = b.getAttribute("data-exp") === "csv";
+          var text = isCsv ? marksToCSV(rows) : JSON.stringify(rows, null, 2);
+          var blob = new Blob([text], { type: isCsv ? "text/csv" : "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = isCsv ? "holon-decisions.csv" : "holon-decisions.json";
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+        });
+      })(exps[x]);
     }
 
     function setFocus(n, write) {
@@ -470,6 +531,38 @@
     return { tree: tree, summary: summary };
   }
 
+  // ---- marks and decision list (series grammar M3; spec: series-m3-spec.md) ----
+  // decisionList(tree, marks): rows for marked nodes in traversal
+  // order. A mark's key is the node's id when it has one, else the
+  // name path from the root ("root/child/leaf"), so marks survive
+  // tree rebuilds wherever the data carries ids (BOMs do).
+  function decisionList(tree, marks) {
+    marks = marks || {};
+    var t = cloneTree(tree);
+    totals(t);
+    var rootTotal = t._total || 0, rows = [];
+    (function walk(node, names) {
+      var name = node.label || node.name || String(node.id != null ? node.id : "");
+      var path = names.concat([name]);
+      var key = node.id != null && node.id !== "" ? String(node.id) : path.join("/");
+      var m = marks[key];
+      if (MARK_GLYPH[m]) rows.push({ key: key, name: name, path: path.join("/"), mark: m, share: rootTotal ? node._total / rootTotal : 0 });
+      (node.children || []).forEach(function (k) { walk(k, path); });
+    })(t, []);
+    return rows;
+  }
+  function csvCell(v) {
+    v = String(v == null ? "" : v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function marksToCSV(rows) {
+    var out = ["key,name,path,mark,share"];
+    rows.forEach(function (r) {
+      out.push([r.key, r.name, r.path, r.mark, Math.round(r.share * 10000) / 10000].map(csvCell).join(","));
+    });
+    return out.join("\n") + "\n";
+  }
+
   // ---- data import: parent-child rows (BOM shape) and CSV ----
   // rows: [{ id, parent, name, value }] — parent empty/missing = root.
   // value counts on leaves only; inner totals are sums of their leaves.
@@ -538,5 +631,5 @@
     return fromRows(out);
   }
 
-  global.holon = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, version: "0.4.0" };
+  global.holon = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.0" };
 })(typeof window !== "undefined" ? window : this);

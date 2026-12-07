@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>holon marks fixture</title></head>
+<body>
+<div id="stage"></div>
+<div id="log"></div>
+<script src="../holon.js"></script>
+<script>
+  var tree = holon.fromRows([
+    { id: "eng", parent: "",    name: "エンジン" },
+    { id: "pis", parent: "eng", name: "ピストン", value: 1 },
+    { id: "rng", parent: "eng", name: "リング",   value: 1 }
+  ]);
+  window.__marks = { pis: "flag" };
+  holon.mount(document.getElementById("stage"), tree, {
+    hash: false,
+    marks: window.__marks,
+    onMark: function (key, mark, marks) {
+      window.__marks = marks;
+      document.getElementById("log").textContent =
+        "onMark " + key + " -> " + mark + " total=" + Object.keys(marks).length;
+    }
+  });
+</script>
+</body>
+</html>

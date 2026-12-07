@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07
+
+Marks and a decision list (series grammar M3, shared spec with
+ohgi):
+
+- `holon.decisionList(tree, marks)` — pure: the marked nodes as
+  rows `{ key, name, path, mark, share }` in traversal order. A
+  mark's key is the node's `id` when it has one, else the name
+  path from the root, so marks survive tree rebuilds wherever the
+  data carries ids.
+- `holon.marksToCSV(rows)` — the same rows as CSV text.
+- Mount with `{ marks, onMark }` to enter mark mode: chips in the
+  detail panel's part rows cycle none → flag （？, the accent) →
+  decided (✓) → rejected (×), one glyph after the arc's label,
+  and the panel's tail carries the decision list with CSV / JSON
+  export buttons. A rejected part keeps its shape — changing the
+  shape is the diff's job.
+- Verified: the id-preservation bug ohgi found in its fromEdges
+  does not exist in holon's fromRows / fromCSV (tests pin it).
+- Size: 30.2 KB raw / 9.6 KB gzip — inside the 10 KB series
+  budget, with little headroom left.
+
 ## 0.4.0 — 2026-12-07
 
 - M1 (series grammar): composition diff. `holon.diffTrees(a, b)`
