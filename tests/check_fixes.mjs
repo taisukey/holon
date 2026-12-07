@@ -59,5 +59,33 @@ const t7 = H.fromRows([
 const rows7 = H.decisionList(t7, { p: "flag" });
 ok("negative clamped (share of Pos is 1)", rows7.length === 1 && rows7[0].share === 1, rows7);
 
+// ---- round 2 (v0.5.3) ----
+// A1: a "weight" header is an alias in both detection and column lookup
+const w1 = H.fromCSV("id,parent,name,weight\nr,,Root,\na,r,A,3\nb,r,B,1");
+ok("A1 weight column read", w1.children.length === 2 && w1.children[0].value === 3, w1);
+// A2: "Parent ID" (with a space) normalises to the parent column
+const w2 = H.fromCSV("ID,Parent ID,Name,Qty\nr,,Root,\na,r,A,3\nb,r,B,1");
+ok("A2 Parent ID header", w2.name === "Root" && w2.children.length === 2, w2);
+// A3: BOM + quoted header still finds the id column
+const w3 = H.fromCSV("\uFEFF\"id\",\"parent\",\"name\",\"value\"\nr,,Root,\na,r,A,3");
+ok("A3 BOM quoted header", w3.name === "Root" && w3.children.length === 1, w3);
+// A4: a header with no id column throws instead of returning an empty tree
+let threw = false;
+try { H.fromCSV("Part No,Parent,Description,Qty\nr,,Root,\na,r,A,3"); } catch (e) { threw = /id column/.test(e.message); }
+ok("A4 missing id column throws", threw);
+// M4: duplicate ids and parent cycles throw
+threw = false;
+try { H.fromRows([{ id: "a", name: "A1", value: 1 }, { id: "a", name: "A2", value: 2 }]); } catch (e) { threw = /duplicate/.test(e.message); }
+ok("M4 duplicate id throws", threw);
+threw = false;
+try { H.fromRows([{ id: "a", parent: "b", name: "A", value: 1 }, { id: "b", parent: "a", name: "B" }]); } catch (e) { threw = /cycle/.test(e.message); }
+ok("M4 parent cycle throws", threw);
+// M8: spreadsheet formula guard in marksToCSV
+const csv = H.marksToCSV([{ key: "k", name: "=2+2", path: "R/=2+2", mark: "flag", share: 0.5 }]);
+ok("M8 formula guard", csv.includes("'=2+2"), csv);
+// a node named "constructor" can carry a colour and a mark lookup safely
+const rowsC = H.decisionList({ name: "R", children: [{ name: "constructor", value: 1 }] }, { "R/constructor": "constructor" });
+ok("mark value 'constructor' is not a mark", rowsC.length === 0, rowsC);
+
 console.log(fails ? fails + " FAILURES" : "all passed");
 process.exit(fails ? 1 : 0);

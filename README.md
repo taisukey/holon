@@ -10,7 +10,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 9.9 KB gzip** (`holon.js`, 31.9 KB raw) — plain
+- **One file, 10.0 KB gzip** (`holon.js`, 32.5 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
@@ -103,7 +103,7 @@ holon.mount(el, holon.fromCSV(csvText));
 | option `diff: a` | Mounts b with a as the previous revision |
 
 Options: `size` (default 560), `palette` (branch colours, used as
-signs), `strings` (UI labels; English by default — pass `holon.jaStrings` for Japanese), `hash` (default true). It also loads as a CommonJS module (`require("holon")`).
+signs), `strings` (UI labels; English by default — load `holon.ja.js` after `holon.js` and pass `holon.jaStrings` for Japanese), `hash` (default true). It also loads as a CommonJS module (`require("holon")`).
 
 ## Measured, not promised
 
@@ -112,16 +112,17 @@ median of 3):
 
 | Nodes | Mount | Focus |
 |---|---|---|
-| 1,025 | 11.2 ms | 1.4 ms |
-| 10,101 | 11.8 ms | 2.5 ms |
+| 1,025 | 11.4 ms | 1.7 ms |
+| 10,101 | 17.2 ms | 2.1 ms |
 
-(Re-measured 2026-12-07 with v0.5.1.) Every descendant of the
-current whole is laid out, but arcs thinner than a pixel are not
-drawn — they stay in the detail panel's list, and focusing brings
-them back. In the tests above the root view draws 803 of 1,024
-arcs at 1,025 nodes and 100 of 10,100 at 10,101 nodes; a focused
-group draws 31 / 100. Reproduce with `tests/bench.py`; check the
-size budget with the series script in `series-bench/`.
+(Re-measured 2026-12-07 with v0.5.3.) Every descendant of the
+current whole is laid out, but at most five rings are drawn around
+it, and arcs thinner than a pixel are not drawn — they stay in the
+detail panel's list, and focusing brings them back. In the tests
+above the root view draws 803 of 1,024 arcs at 1,025 nodes and 100
+of 10,100 at 10,101 nodes; a focused group draws 31 / 100.
+Reproduce with `tests/bench.py`; check the size budget with the
+series script in `series-bench/`.
 
 ## Tests
 

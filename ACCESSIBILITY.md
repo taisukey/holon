@@ -27,7 +27,11 @@ If you find a gap that is not listed here, please open an issue.
   current whole.
 - **Keyboard focus survives re-renders.** Activating an arc moves
   focus to the centre of the new whole; cycling a mark returns
-  focus to the same chip. Focus is never dropped to the page top.
+  focus to the same chip; panel and breadcrumb buttons behave
+  the same way. Focus is never dropped to the page top.
+- **Focus changes are announced.** A polite `aria-live` region
+  names the new whole and its share of the root whenever the
+  focus moves.
 - **Labels carry a halo.** Arc labels are drawn with a subtle dark
   outline (paint-order stroke) so they stay legible on light
   fills; the panel remains the high-contrast reading path.

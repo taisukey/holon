@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.5.3 — 2026-12-07
+
+Second external review round (Sonnet, plus fixes verified locally):
+
+- **CSV headers, round two.** The 0.5.1 header fix had its own
+  silent-loss cases: a `weight` column the detector knew but the
+  column lookup did not (all values read as zero), a `Parent ID`
+  header (with a space) that flattened the tree, a BOM in front of
+  a quoted header (whole file dropped), and a header with no id
+  alias (whole file dropped). Header cells are now normalised
+  (case, spaces, `_`, `-` removed) against one shared alias list,
+  a BOM is stripped before parsing, and a detected header with no
+  id column throws instead of returning an empty tree.
+- **fromRows refuses bad shapes.** Duplicate ids and parent
+  cycles now throw; before, one silently overwrote the other and
+  a cycle silently dropped the data.
+- **mount no longer mutates your data.** The input tree is
+  cloned on the way in (the diff path already did). Callback
+  arguments are the internal copies; fields whose names start
+  with `_` are holon's own and do not survive the clone.
+- **At most five rings.** One very deep branch used to thin
+  every ring until no label fit anywhere. Drawing now caps at
+  five rings around the current whole; deeper parts are one
+  focus away, as the README always said.
+- **Japanese strings moved out.** `holon.ja.js` is a separate
+  optional file; load it after `holon.js` and it registers
+  itself as `holon.jaStrings`. The core file stays inside its
+  10 KB gzip budget (10,208 bytes measured) with the fixes in.
+- English panel text reads in English word order now (the share
+  lines are templates with `{pct}`), separators are part of the
+  string set, and empty-string overrides are honoured.
+- Mark keys now agree between the chart and the decision list
+  for unnamed nodes; `marksToCSV` prefixes names that a
+  spreadsheet would read as a formula (`=`, `+`, `-`, `@`).
+- Focus restore covers panel and breadcrumb buttons too, key
+  repeat no longer drills repeatedly, hair-thin arcs leave the
+  tab order (their panel row is the entrance), and a polite
+  `aria-live` region announces focus changes.
+- `setData` refreshes the URL hash like `focus` does.
+
 ## 0.5.2 — 2026-12-07
 
 The three remaining items from the review round:
