@@ -22,10 +22,11 @@ window.runBench = function (n) {
   var t0 = performance.now();
   var h = holon.mount(el, spec.tree, {});
   var t1 = performance.now();
+  var rootArcs = el.querySelectorAll("path").length;
   h.focus(spec.midGroup);
   var t2 = performance.now();
   var arcs = el.querySelectorAll("path").length;
   h.destroy();
-  return { requested: n, nodes: spec.nodes, mount_ms: Math.round((t1 - t0) * 10) / 10, focus_ms: Math.round((t2 - t1) * 10) / 10, arcs: arcs };
+  return { requested: n, nodes: spec.nodes, mount_ms: Math.round((t1 - t0) * 10) / 10, focus_ms: Math.round((t2 - t1) * 10) / 10, arcs: arcs, root_arcs: rootArcs };
 };
 </script>

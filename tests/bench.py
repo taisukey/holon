@@ -24,6 +24,7 @@ with sync_playwright() as p:
         med = {
             "nodes": runs[0]["nodes"],
             "arcs": runs[0]["arcs"],
+            "root_arcs": runs[0]["root_arcs"],
             "mount_ms": statistics.median(r["mount_ms"] for r in runs),
             "focus_ms": statistics.median(r["focus_ms"] for r in runs),
         }

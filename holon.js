@@ -1,24 +1,9 @@
-/* holon — every part is a whole.
-   A zero-dependency, single-file sunburst where any node can be
-   focused and re-treated as the whole: click a part and it becomes
-   the centre, its own parts fill the circle, and every share is
-   re-measured against it. Click the centre to step back out.
-
-   Data: one tree. { id?, label (or name), value? (leaves only),
-                     children?: [ ... ] }
-   A node's weight is the sum of its leaves, so an inner arc is
-   always the total of everything under it — a part that is also
-   a whole (Koestler, 1967: holon).
-
-   Usage: holon.mount(el, data, opts)
-     opts: { size, colors:{labelOrId:cssColor}, palette:[...],
-             strings:{...}, onFocus(id, node), onSelect(id, node),
-             hash: true (set false to keep the focus path out of the URL) }
-   Returns: { focus(id), up(), reset(), select(id), getFocus(),
-              setData(data), exportSVG(), destroy() }
-   No build step, no dependencies. ES5-style on purpose, in the
-   same house style as keifu, so older browsers still run it.
-*/
+/* holon — every part is a whole. A zero-dependency, single-file
+   sunburst where any node can be focused and re-treated as the
+   whole. Data: one tree { id?, label (or name), value?, children? };
+   a node's weight is the sum of its leaves.
+   holon.mount(el, data, opts) -> { focus, up, reset, select,
+   getFocus, setData, exportSVG, destroy }. ES5-style on purpose. */
 (function (global) {
   "use strict";
 
@@ -89,8 +74,8 @@
 
   function fmtPct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + "%"; }
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
 
@@ -104,8 +89,8 @@
 
     var root = null, byId = {}, parentOf = {}, focusNode = null, selected = null, diffSummary = null;
     // M3 marks: active only when opts.marks is passed (even if empty)
-    var markMode = !!opts.marks, marksState = {};
-    if (opts.marks) for (var mk in opts.marks) marksState[mk] = opts.marks[mk];
+    var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: a key like "constructor" must not pick up inherited values
+    if (opts.marks) for (var mk in opts.marks) if (MARK_GLYPH[opts.marks[mk]]) marksState[mk] = opts.marks[mk];
     function keyOfNode(node) {
       if (node.id != null && node.id !== "") return String(node.id);
       return pathTo(node).map(function (n) { return n._label; }).join("/");
@@ -114,7 +99,7 @@
       var cur = marksState[key] || null;
       var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
       if (next) marksState[key] = next; else delete marksState[key];
-      if (opts.onMark) opts.onMark(key, next, marksState);
+      if (opts.onMark) { var snap = {}; for (var sk in marksState) snap[sk] = marksState[sk]; opts.onMark(key, next, snap); }
       render();
     }
 
@@ -124,7 +109,7 @@
       node._parent = parent;
       byId[node._id] = node; parentOf[node._id] = parent;
       var kids = node.children || [], total = 0, i;
-      if (!kids.length) { node._total = +node.value || 0; }
+      if (!kids.length) { var lv = +node.value; node._total = isFinite(lv) && lv > 0 ? lv : 0; }
       else {
         for (i = 0; i < kids.length; i++) { index(kids[i], node, path + "." + i); total += kids[i]._total; }
         node._total = total;
@@ -143,9 +128,7 @@
       focusNode = root; selected = root;
       render();
     }
-    // After indexing a diff-merged tree, totals must be the B-side
-    // totals for real nodes (ghost subtrees keep their A-side total),
-    // because index() sums ghosts into their parents.
+    // diff-merged trees: real nodes use B-side totals, ghosts keep A-side
     function fixTotals(node) {
       (node.children || []).forEach(fixTotals);
       if (node._diff === "gone") node._total = node._prevTotal || 0;
@@ -169,9 +152,7 @@
       return p;
     }
 
-    // M2: the focus path lives in the URL hash (#f=<id>/<id>/...), so
-    // the current whole is shareable as a link and the browser's
-    // back/forward buttons walk the focus history.
+    // M2: the focus path lives in the URL hash (#f=<id>/<id>/...)
     function hashFor(node) {
       return "#f=" + pathTo(node).map(function (n) { return encodeURIComponent(n._id); }).join("/");
     }
@@ -236,7 +217,7 @@
       var svg = document.createElementNS(NS, "svg");
       svg.setAttribute("viewBox", "0 0 " + size + " " + size);
       svg.setAttribute("width", size); svg.setAttribute("height", size);
-      svg.setAttribute("role", "img");
+      svg.setAttribute("role", "group"); // not "img": that would make the inner buttons presentational to screen readers
       svg.setAttribute("aria-label", focusNode._label);
       function pt(r, a) { return [size / 2 + r * Math.cos(a), size / 2 + r * Math.sin(a)]; }
       function arcPath(rIn, rOut, a0, a1) {
@@ -248,6 +229,10 @@
           " L" + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
           " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
       }
+      function shareOf(kid) {
+        if (kid._diff === "gone") { var fb = focusNode._totalB != null ? focusNode._totalB : focusNode._total; return fb ? kid._total / fb : 0; }
+        return focusNode._total ? kid._total / focusNode._total : 0;
+      }
       function draw(node, a0, a1, depth) {
         var kids = node.children || [], a = a0, i;
         // spans are measured against the sum of what is drawn here,
@@ -258,6 +243,7 @@
           var kid = kids[i];
           var span = (a1 - a0) * (dispTotal ? kid._total / dispTotal : 0);
           var rIn = R0 + depth * RW, rOut = rIn + RW;
+          if (span * rOut < 1) { a += span; continue; } // sub-pixel arcs are not drawn (also drops zero-value slivers); the panel still lists them
           var p = document.createElementNS(NS, "path");
           p.setAttribute("d", arcPath(rIn, rOut, a, a + span));
           p.setAttribute("fill", colorOf(kid));
@@ -272,20 +258,21 @@
           }
           p.setAttribute("tabindex", "0");
           p.setAttribute("role", "button");
-          p.setAttribute("aria-label", kid._label + " " + fmtPct(focusNode._total ? kid._total / focusNode._total : 0) +
+          p.setAttribute("aria-label", kid._label + " " + fmtPct(shareOf(kid)) +
             (kid._diff === "gone" ? " " + strings.removed : kid._diff === "new" ? " " + strings.added : ""));
           (function (kid2) {
             p.addEventListener("click", function () { api.focus(kid2._id); });
             p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.focus(kid2._id); } });
           })(kid);
           var title = document.createElementNS(NS, "title");
-          title.textContent = kid._label + " — " + fmtPct(focusNode._total ? kid._total / focusNode._total : 0);
+          title.textContent = kid._label + " — " + fmtPct(shareOf(kid));
           p.appendChild(title);
           svg.appendChild(p);
           if (span > 0.38 && RW >= 26) {
             var mid = a + span / 2, rm = (rIn + rOut) / 2, pos = pt(rm, mid);
             var t = document.createElementNS(NS, "text");
             t.setAttribute("x", pos[0]); t.setAttribute("y", pos[1] + 4); t.setAttribute("class", "hl-lab");
+            t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); // presentation attrs so exportSVG stands alone
             var lab = kid._label;
             var mg = markMode ? MARK_GLYPH[marksState[keyOfNode(kid)]] : null;
             t.textContent = (lab.length > 9 ? lab.slice(0, 8) + "…" : lab) + (mg ? " " + mg : "");
@@ -309,6 +296,7 @@
         var t = document.createElementNS(NS, "text");
         t.setAttribute("x", size / 2); t.setAttribute("y", size / 2 + (i - (lines.length - 1) / 2) * 15 + 4);
         t.setAttribute("font-size", "12");
+        t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // presentation attrs so exportSVG stands alone
         t.textContent = ln.length > 8 ? ln.slice(0, 7) + "…" : ln;
         g.appendChild(t);
       });
@@ -324,10 +312,7 @@
     }
 
     function paretoLine(n, kids) {
-      // M4: the smallest set of top branches that covers ~80% of n,
-      // stated as one sentence with the actual cumulative share.
-      // Diff ghosts are not part of the current whole, so they never
-      // enter the summary.
+      // M4: Pareto sentence (ghosts never enter the summary)
       kids = kids.filter(function (k) { return k._diff !== "gone"; });
       if (!kids.length || !n._total) return "";
       var sorted = kids.slice().sort(function (a, b) { return b._total - a._total; });
@@ -364,7 +349,7 @@
           else val = fmtPct(n._total ? kid._total / n._total : 0);
           var chip = "";
           if (markMode) {
-            var kk = keyOfNode(kid), mm = marksState[kk];
+            var kk = keyOfNode(kid), mm = MARK_GLYPH[marksState[kk]] ? marksState[kk] : null;
             chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (MARK_GLYPH[mm] || "・") + "</button> ";
           }
@@ -410,7 +395,7 @@
           var rows = decisionList(root, marksState);
           var isCsv = b.getAttribute("data-exp") === "csv";
           var text = isCsv ? marksToCSV(rows) : JSON.stringify(rows, null, 2);
-          var blob = new Blob([text], { type: isCsv ? "text/csv" : "application/json" });
+          var blob = new Blob([isCsv ? "\uFEFF" + text : text], { type: isCsv ? "text/csv" : "application/json" }); // BOM so Excel on Windows reads the Japanese names
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = isCsv ? "holon-decisions.csv" : "holon-decisions.json";
@@ -458,13 +443,7 @@
     return api;
   }
 
-  // ---- composition diff (series grammar M1; spec: series-diff-spec.md) ----
-  // diffTrees(a, b): match children by id first, else by label within
-  // the same parent. Returns { tree, summary } where tree is b's tree
-  // with gone subtrees kept as ghosts, every node carrying _diff
-  // ("new" | "gone" | "changed" | "same") and _prevTotal (a-side
-  // total). Real nodes also carry _totalB (their b-side total), so a
-  // renderer can keep shares measured against b alone.
+  // ---- composition diff (M1; spec: series-diff-spec.md) ----
   function cloneTree(n) {
     var c = {}, k;
     for (k in n) {
@@ -472,12 +451,14 @@
       if (k === "children" || k.charAt(0) === "_") continue;
       c[k] = n[k];
     }
+    if (n._diff) c._diff = n._diff; // kept so decisionList can exclude ghosts
+    if (n._totalB != null) c._totalB = n._totalB;
     if (n.children) c.children = n.children.map(cloneTree);
     return c;
   }
   function totals(n) {
     var kids = n.children || [], t = 0, i;
-    if (!kids.length) { n._total = +n.value || 0; return n._total; }
+    if (!kids.length) { var v = +n.value; n._total = isFinite(v) && v > 0 ? v : 0; return n._total; }
     for (i = 0; i < kids.length; i++) t += totals(kids[i]);
     n._total = t;
     return t;
@@ -493,7 +474,7 @@
     var node = b;
     node._totalB = b._total;
     node._prevTotal = a ? a._total : undefined;
-    node._diff = !a ? "new" : (a._total !== b._total ? "changed" : "same");
+    node._diff = !a ? "new" : (Math.abs(a._total - b._total) > 1e-9 * Math.max(1, a._total, b._total) ? "changed" : "same");
     var aKids = a ? (a.children || []) : [], used = {}, out = [], i, j;
     (b.children || []).forEach(function (bk) {
       var ak = null;
@@ -515,10 +496,7 @@
     totals(ac); totals(bc);
     var tree = mergeTrees(ac, bc);
     var summary = { added: 0, removed: 0, changed: 0 };
-    // Headline counts name places to look, not propagations: a new or
-    // gone subtree counts once at its root, and a change counts once
-    // at the highest node whose total moved (its ancestors and the
-    // descendants causing it are the same one change).
+    // counts name places to look: a subtree counts once at its root
     (function count(n, isRoot, inChanged) {
       var deeper = inChanged;
       if (!isRoot) {
@@ -531,22 +509,18 @@
     return { tree: tree, summary: summary };
   }
 
-  // ---- marks and decision list (series grammar M3; spec: series-m3-spec.md) ----
-  // decisionList(tree, marks): rows for marked nodes in traversal
-  // order. A mark's key is the node's id when it has one, else the
-  // name path from the root ("root/child/leaf"), so marks survive
-  // tree rebuilds wherever the data carries ids (BOMs do).
+  // ---- marks and decision list (M3; spec: series-m3-spec.md) ----
   function decisionList(tree, marks) {
     marks = marks || {};
     var t = cloneTree(tree);
     totals(t);
-    var rootTotal = t._total || 0, rows = [];
+    var rootTotal = t._totalB != null ? t._totalB : (t._total || 0), rows = [];
     (function walk(node, names) {
       var name = node.label || node.name || String(node.id != null ? node.id : "");
       var path = names.concat([name]);
       var key = node.id != null && node.id !== "" ? String(node.id) : path.join("/");
-      var m = marks[key];
-      if (MARK_GLYPH[m]) rows.push({ key: key, name: name, path: path.join("/"), mark: m, share: rootTotal ? node._total / rootTotal : 0 });
+      var m = Object.prototype.hasOwnProperty.call(marks, key) ? marks[key] : null;
+      if (MARK_GLYPH[m] && node._diff !== "gone") rows.push({ key: key, name: name, path: path.join("/"), mark: m, share: rootTotal ? (node._totalB != null ? node._totalB : node._total) / rootTotal : 0 });
       (node.children || []).forEach(function (k) { walk(k, path); });
     })(t, []);
     return rows;
@@ -598,7 +572,7 @@
       if (inQ) {
         if (c === "\"") { if (text.charAt(i + 1) === "\"") { cell += "\""; i++; } else inQ = false; }
         else cell += c;
-      } else if (c === "\"") inQ = true;
+      } else if (c === "\"" && cell === "") inQ = true; // a quote opens only at a cell start; a mid-cell " (inches) stays literal
       else if (c === ",") { row.push(cell); cell = ""; }
       else if (c === "\n") { row.push(cell); cell = ""; rows.push(row); row = []; }
       else cell += c;
@@ -607,29 +581,34 @@
     return rows.filter(function (r) { return r.join("").trim() !== ""; });
   }
 
-  // CSV columns: id,parent,name,value (header row optional; a header is
-  // detected when the first row contains an "id" cell).
+  // CSV columns: id,parent,name,value (header optional; detected when
+  // >=2 first-row cells exactly match a known alias)
+  var CSV_ALIASES = ["id", "parent", "parent_id", "parentid", "name", "label", "title", "value", "weight", "count", "qty", "code"];
   function fromCSV(text) {
     var grid = parseCSV(text), head = null, start = 0, out = [], i, r;
-    if (grid.length && grid[0].join(",").toLowerCase().indexOf("id") >= 0) {
-      head = grid[0].map(function (h) { return h.trim().toLowerCase(); }); start = 1;
+    if (grid.length) {
+      var cells = grid[0].map(function (h) { return h.trim().toLowerCase(); });
+      var hits = 0;
+      cells.forEach(function (c) { if (CSV_ALIASES.indexOf(c) >= 0) hits++; });
+      if (hits >= 2) { head = cells; start = 1; }
     }
     function col(r, names, dflt) {
       if (!head) return r[dflt];
       for (var j = 0; j < names.length; j++) { var k = head.indexOf(names[j]); if (k >= 0) return r[k]; }
       return undefined;
     }
+    function trimmed(v) { return v == null ? v : String(v).trim(); }
     for (i = start; i < grid.length; i++) {
       r = grid[i];
       out.push({
-        id: col(r, ["id", "code"], 0),
-        parent: col(r, ["parent", "parent_id", "parentid"], 1),
-        name: col(r, ["name", "label", "title"], 2),
+        id: trimmed(col(r, ["id", "code"], 0)),
+        parent: trimmed(col(r, ["parent", "parent_id", "parentid"], 1)),
+        name: trimmed(col(r, ["name", "label", "title"], 2)),
         value: col(r, ["value", "qty", "quantity", "count"], 3)
       });
     }
     return fromRows(out);
   }
 
-  global.holon = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.0" };
+  global.holon = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.1" };
 })(typeof window !== "undefined" ? window : this);

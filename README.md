@@ -10,7 +10,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 9.6 KB gzip** (`holon.js`, 30.2 KB raw) — plain
+- **One file, 9.4 KB gzip** (`holon.js`, 30.0 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
@@ -112,13 +112,16 @@ median of 3):
 
 | Nodes | Mount | Focus |
 |---|---|---|
-| 1,025 | 15.8 ms | 1.0 ms |
-| 10,101 | 123.5 ms | 3.8 ms |
+| 1,025 | 11.2 ms | 1.4 ms |
+| 10,101 | 11.8 ms | 2.5 ms |
 
-holon draws only the layers around the current whole, so the number
-of arcs stays small (31 / 100 in the tests above) no matter how large
-the tree is. Reproduce with `tests/bench.py`; check the size budget
-with the series script in `series-bench/`.
+(Re-measured 2026-12-07 with v0.5.1.) Every descendant of the
+current whole is laid out, but arcs thinner than a pixel are not
+drawn — they stay in the detail panel's list, and focusing brings
+them back. In the tests above the root view draws 803 of 1,024
+arcs at 1,025 nodes and 100 of 10,100 at 10,101 nodes; a focused
+group draws 31 / 100. Reproduce with `tests/bench.py`; check the
+size budget with the series script in `series-bench/`.
 
 ## Tests
 

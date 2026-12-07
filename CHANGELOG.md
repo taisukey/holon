@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.1 — 2026-12-07
+
+Fixes from an external review round (Sonnet, via Claude Desktop;
+every major finding was reproduced before fixing):
+
+- `esc()` now escapes single quotes — a part id containing `'`
+  (PIPE-5') no longer breaks the detail panel's buttons.
+- CSV import: header detection is exact-match on known aliases
+  (≥2 cells), so headerless data containing "fluid" is no longer
+  dropped wholesale and alias headers (`Code,Parent,Name,Qty`)
+  are recognised; a mid-cell `"` (inches) no longer swallows the
+  following rows; id/parent/name cells are trimmed.
+- Arcs thinner than a pixel are not drawn (they stay in the
+  panel's list). This also removes the zero-value sliver line.
+- Diff: total comparison has a float tolerance; the decision list
+  excludes ghosts and measures shares against the B side; ghost
+  percentages in labels use the B-side denominator.
+- Marks state is prototype-safe and `onMark` receives a copy.
+- `exportSVG` output stands alone (labels carry presentation
+  attributes); the SVG root role is `group`, not `img`.
+- Leaf values that are negative or non-finite clamp to 0.
+- The README's bench section was corrected and re-measured: the
+  earlier "arcs stay small" sentence overstated what the code
+  does (see the section for the honest numbers).
+- Comments were trimmed to stay inside the size budget:
+  30.0 KB raw / 9.4 KB gzip.
+
 ## 0.5.0 — 2026-12-07
 
 Marks and a decision list (series grammar M3, shared spec with
