@@ -10,7 +10,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 10.0 KB gzip** (`holon.js`, 32.5 KB raw) — plain
+- **One file, 9.9 KB gzip** (`holon.js`, 32.8 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
@@ -44,8 +44,9 @@ Status: in development, not yet published. "holon" is a working name.
 - Only leaf `value`s carry weight. An inner arc's size is the sum of
   the leaves under it.
 - Clicking an arc focuses it. Clicking the centre steps one level out.
-  Breadcrumbs above the chart show the chain of wholes, and the panel
-  below lists each part with two numbers: its share of the current
+  Breadcrumbs above the chart show the chain of wholes. The panel
+  below lists each part with its share of the current whole, and its
+  headline gives the shown part two numbers: its share of the current
   whole, and its share of the original root.
 - The panel also states a Pareto summary when a few branches carry
   the whole: the smallest set of top branches covering about 80%,

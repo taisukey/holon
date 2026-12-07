@@ -19,6 +19,7 @@
     changed: "変更",
     before: "前",
     decisionList: "決定リスト",
+    markNone: "印なし",
     exportCSV: "CSVで書き出し",
     exportJSON: "JSONで書き出し",
     colon: "：", parenOpen: "（", parenClose: "）", sep: " ／ ", midSep: " ・ "

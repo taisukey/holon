@@ -11,10 +11,10 @@ If you find a gap that is not listed here, please open an issue.
   the content is present in the document for assistive technology
   to reach.
 - **The same data has a non-graph view.** The panel below the chart
-  lists every part of the current whole as ordinary HTML text, with
-  two numbers per part: its share of the current whole and its share
-  of the original root. Nothing is conveyed by colour or arc size
-  alone.
+  lists every part of the current whole as ordinary HTML text, each
+  with its share of the current whole; the panel headline gives the
+  shown part a second number, its share of the original root.
+  Nothing is conveyed by colour or arc size alone.
 - **Keyboard operation.** Every arc is focusable (`tabindex="0"`,
   `role="button"`) and activates with Enter or Space; its accessible
   name includes the part's name and its share of the current whole.

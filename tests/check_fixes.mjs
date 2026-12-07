@@ -71,7 +71,7 @@ const w3 = H.fromCSV("\uFEFF\"id\",\"parent\",\"name\",\"value\"\nr,,Root,\na,r,
 ok("A3 BOM quoted header", w3.name === "Root" && w3.children.length === 1, w3);
 // A4: a header with no id column throws instead of returning an empty tree
 let threw = false;
-try { H.fromCSV("Part No,Parent,Description,Qty\nr,,Root,\na,r,A,3"); } catch (e) { threw = /id column/.test(e.message); }
+try { H.fromCSV("Part No,Parent,Description,Qty\nr,,Root,\na,r,A,3"); } catch (e) { threw = /lacks id/.test(e.message); }
 ok("A4 missing id column throws", threw);
 // M4: duplicate ids and parent cycles throw
 threw = false;

@@ -21,13 +21,14 @@
     parts: "parts",
     focus: "Make this the whole",
     up: "Step out",
-    pareto: "{pct} of the whole sits in these {n} branches",
+    pareto: "{pct} of the whole is in these {n} branches",
     diffSummary: "Diff vs previous",
     added: "added",
     removed: "removed",
     changed: "changed",
     before: "was",
     decisionList: "Decision list",
+    markNone: "no mark",
     exportCSV: "Export CSV",
     exportJSON: "Export JSON",
     colon: ": ", parenOpen: " (", parenClose: ")", sep: " / ", midSep: ", "
@@ -41,7 +42,7 @@
       ".hl *{box-sizing:border-box}",
       ".hl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}",
       ".hl-crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1}",
-      ".hl-crumbs button,.hl-bar>button{font:inherit;padding:4px 10px;border:1px solid var(--hl-border,#15151633);border-radius:99px;background:transparent;color:inherit;cursor:pointer}",
+      ".hl-crumbs button,.hl-bar>button,.hl-actions button{font:inherit;padding:4px 10px;border:1px solid var(--hl-border,#15151633);border-radius:99px;background:transparent;color:inherit;cursor:pointer}",
       ".hl-crumbs button[aria-current='true']{background:var(--hl-fg,#151516);color:var(--hl-bg,#f7f7f8);border-color:transparent}",
       ".hl svg{display:block;margin:0 auto;max-width:100%;height:auto}",
       ".hl-arc{cursor:pointer;stroke:var(--hl-bg,#f7f7f8);stroke-width:1.5}",
@@ -63,13 +64,18 @@
       ".hl-detail ul,.hl-marks ul{margin:6px 0 0;padding:0;list-style:none}",
       ".hl-detail li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--hl-border,#15151614)}",
       ".hl-detail li button{font:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0;text-align:left}",
-      ".hl-actions{display:flex;gap:6px;margin-top:8px}",
-      ".hl-actions button{font:inherit;padding:4px 10px;border:1px solid var(--hl-border,#15151633);border-radius:99px;background:transparent;color:inherit;cursor:pointer}"
+      ".hl-actions{display:flex;gap:6px;margin-top:8px}"
     ].join("");
     document.head.appendChild(s);
   }
 
   function fmtPct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + "%"; }
+  function tooDeep(n, d) { // the passes below are recursive
+    if (!n || d > 2000) return d > 2000;
+    var ks = n.children || [];
+    for (var i = 0; i < ks.length; i++) if (tooDeep(ks[i], d + 1)) return true;
+    return false;
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -85,7 +91,7 @@
     var size = opts.size || 560;
 
     var root = null, byId = {}, parentOf = {}, focusNode = null, selected = null, diffSummary = null;
-    // M3 marks: active only when opts.marks is passed (even if empty)
+    // M3 marks (on when opts.marks is passed)
     var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: no inherited keys
     var restoreArcId = null, restoreChipKey = null, restoreBtnId = null; // focus restore (A11y)
     if (opts.marks) for (var mk in opts.marks) if (glyphOf(opts.marks[mk])) marksState[mk] = opts.marks[mk];
@@ -116,6 +122,7 @@
       return node;
     }
     function setData(d, initial) {
+      if (tooDeep(d, 0)) throw new Error("holon: too deep");
       byId = {}; parentOf = {}; diffSummary = null;
       var tree;
       if (opts.diff) {
@@ -128,7 +135,7 @@
       render();
       if (!initial) writeHash(); // an incoming shared link must survive mount
     }
-    // diff-merged trees: real nodes use B-side totals, ghosts keep A-side
+    // diff: real nodes use B totals, ghosts keep A
     function fixTotals(node) {
       (node.children || []).forEach(fixTotals);
       if (node._diff === "gone") node._total = node._prevTotal || 0;
@@ -154,7 +161,7 @@
       return p;
     }
 
-    // M2: the focus path lives in the URL hash (#f=<id>/<id>/...)
+    // M2: focus path in the URL hash
     function hashFor(node) {
       return "#f=" + pathTo(node).map(function (n) { return encodeURIComponent(n._id); }).join("/");
     }
@@ -202,7 +209,7 @@
     function render() {
       var centreEl = null, restoreCrumbEl = null;
       function tryFocus(elm) { if (elm && elm.focus) elm.focus(); }
-      // breadcrumbs: the chain of wholes this holon sits inside
+      // breadcrumbs
       crumbs.innerHTML = "";
       var path = pathTo(focusNode);
       path.forEach(function (n, i) {
@@ -223,6 +230,7 @@
       svg.setAttribute("viewBox", "0 0 " + size + " " + size);
       svg.setAttribute("width", size); svg.setAttribute("height", size);
       svg.setAttribute("role", "group"); // "group", not "img" (inner buttons stay reachable)
+      svg.setAttribute("font-family", "system-ui, sans-serif"); // attribute, so exports keep the font
       svg.setAttribute("aria-label", focusNode._label);
       function pt(r, a) { return [size / 2 + r * Math.cos(a), size / 2 + r * Math.sin(a)]; }
       function arcPath(rIn, rOut, a0, a1) {
@@ -234,15 +242,15 @@
           " L" + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
           " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
       }
-      function shareOf(kid) {
-        if (kid._diff === "gone") { var fb = focusNode._totalB != null ? focusNode._totalB : focusNode._total; return fb ? kid._total / fb : 0; }
-        return focusNode._total ? kid._total / focusNode._total : 0;
+      function shareOf(kid) { // drawn share, ghosts included
+        var sibs = (kid._parent && kid._parent.children) || [], t = 0, i;
+        for (i = 0; i < sibs.length; i++) t += sibs[i]._total;
+        return t ? kid._total / t : 0;
       }
       function draw(node, a0, a1, depth) {
         if (depth >= maxDepth) return;
         var kids = node.children || [], a = a0, i;
-        // spans are measured against the sum of what is drawn here,
-        // so diff ghosts (sized by their A-side total) fit the circle
+        // spans use the drawn sum, so A-sized ghosts fit
         var dispTotal = 0;
         for (i = 0; i < kids.length; i++) dispTotal += kids[i]._total;
         for (i = 0; i < kids.length; i++) {
@@ -255,10 +263,12 @@
           p.setAttribute("fill", colorOf(kid));
           p.setAttribute("fill-opacity", String(Math.max(0.45, 0.88 - depth * 0.13)));
           p.setAttribute("class", "hl-arc");
+          p.setAttribute("stroke", "#f7f7f8"); p.setAttribute("stroke-width", "1.5"); // attributes: exports keep them
           if (kid._diff === "gone") {
             p.setAttribute("fill", "#151516");
             p.setAttribute("fill-opacity", "0.15");
             p.setAttribute("class", "hl-arc hl-gone");
+            p.setAttribute("stroke-dasharray", "4 3");
           } else if (kid._diff === "new") {
             p.style.stroke = "#e8481f"; p.style.strokeWidth = "2.5";
           }
@@ -291,7 +301,7 @@
       }
       draw(focusNode, -Math.PI / 2, Math.PI * 1.5, 0);
 
-      // centre: the current whole itself
+      // centre: the current whole
       var g = document.createElementNS(NS, "g");
       g.setAttribute("class", "hl-centre");
       var c = document.createElementNS(NS, "circle");
@@ -335,7 +345,7 @@
     }
 
     function paretoLine(n, kids) {
-      // M4: Pareto sentence (ghosts never enter the summary)
+      // M4 Pareto (no ghosts)
       kids = kids.filter(function (k) { return k._diff !== "gone"; });
       if (!kids.length || !n._total) return "";
       var sorted = kids.slice().sort(function (a, b) { return b._total - a._total; });
@@ -345,11 +355,19 @@
         if (acc / n._total >= 0.8) break;
       }
       if (picked.length >= kids.length) return ""; // needs every branch: no summary value
-      var names = picked.map(function (k) { return k._label + " " + fmtPct(k._total / n._total); }).join(" ・ ");
+      var names = picked.map(function (k) { return k._label + " " + fmtPct(k._total / n._total); }).join(strings.midSep);
       var head = strings.pareto.replace("{pct}", fmtPct(acc / n._total)).replace("{n}", String(picked.length));
       return "<p class='hl-pareto'>" + esc(head) + esc(strings.colon) + esc(names) + "</p>";
     }
 
+    function wholeDenom(n) { // ghosts: A-side denominators
+      var d = (n._diff === "gone" && focusNode._prevTotal != null) ? focusNode._prevTotal : focusNode._total;
+      return d ? n._total / d : 0;
+    }
+    function rootDenom(n) {
+      var d = (n._diff === "gone" && root._prevTotal != null) ? root._prevTotal : root._total;
+      return d ? n._total / d : 0;
+    }
     function renderDetail() {
       var n = selected || focusNode;
       var kids = n.children || [];
@@ -358,8 +376,8 @@
           esc(strings.added) + " " + diffSummary.added + esc(strings.midSep) +
           esc(strings.removed) + " " + diffSummary.removed + esc(strings.midSep) +
           esc(strings.changed) + " " + diffSummary.changed + "</p>" : "") +
-        "<p>" + esc(strings.shareOfWhole.replace("{pct}", fmtPct(focusNode._total ? n._total / focusNode._total : 0))) +
-        esc(strings.sep) + esc(strings.shareOfRoot.replace("{pct}", fmtPct(root._total ? n._total / root._total : 0))) +
+        "<p>" + esc(strings.shareOfWhole.replace("{pct}", fmtPct(wholeDenom(n)))) +
+        esc(strings.sep) + esc(strings.shareOfRoot.replace("{pct}", fmtPct(rootDenom(n)))) +
         (kids.length ? esc(strings.sep) + esc(strings.parts) + " " + kids.length : "") + "</p>" +
         paretoLine(n, kids);
       if (kids.length) {
@@ -373,7 +391,8 @@
           var chip = "";
           if (markMode) {
             var kk = keyOfNode(kid), mm = glyphOf(marksState[kk]) ? marksState[kk] : null;
-            chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "'" +
+            chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "' aria-label='" +
+              esc(kid._label + " — " + (mm || strings.markNone)) + "' title='" + esc(mm || strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
           }
           html += "<li><span>" + chip + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
@@ -466,7 +485,7 @@
     return api;
   }
 
-  // ---- composition diff (M1; spec: series-diff-spec.md) ----
+  // ---- diff (M1) ----
   function cloneTree(n) {
     var c = {}, k;
     for (k in n) {
@@ -506,8 +525,7 @@
       }
       out.push(mergeTrees(ak, bk));
     });
-    // ghosts keep the seat they had in a (ohgi made the same choice;
-    // position carries meaning), not the end of the row
+    // ghosts keep their A-side seat (position carries meaning)
     for (i = 0; i < aKids.length; i++) {
       if (!used[i]) { markGone(aKids[i]); out.splice(Math.min(i, out.length), 0, aKids[i]); }
     }
@@ -519,7 +537,7 @@
     totals(ac); totals(bc);
     var tree = mergeTrees(ac, bc);
     var summary = { added: 0, removed: 0, changed: 0 };
-    // counts name places to look: a subtree counts once at its root
+    // a subtree counts once, at its root
     (function count(n, isRoot, inChanged) {
       var deeper = inChanged;
       if (!isRoot) {
@@ -532,7 +550,7 @@
     return { tree: tree, summary: summary };
   }
 
-  // ---- marks and decision list (M3; spec: series-m3-spec.md) ----
+  // ---- marks (M3) ----
   function decisionList(tree, marks) {
     marks = marks || {};
     var t = cloneTree(tree);
@@ -561,14 +579,13 @@
     return out.join("\n") + "\n";
   }
 
-  // ---- data import: parent-child rows (BOM shape) and CSV ----
-  // rows: [{ id, parent, name, value }] — parent empty/missing = root.
-  // value counts on leaves only; inner totals are sums of their leaves.
+  // ---- data import ----
+  // rows: { id, parent, name, value }; value counts on leaves only
   function fromRows(rows) {
     var byId = Object.create(null), order = [], i, r, n;
     for (i = 0; i < rows.length; i++) {
       r = rows[i]; if (r == null || r.id == null || r.id === "") continue;
-      if (byId[String(r.id)]) throw new Error("holon: duplicate id in rows: " + r.id);
+      if (byId[String(r.id)]) throw new Error("holon: duplicate id " + r.id);
       n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
       if (r.value != null && r.value !== "") n.value = +r.value;
       byId[n.id] = n; order.push(r);
@@ -581,7 +598,7 @@
     }
     var seen = 0;
     (function count(node) { seen++; (node.children || []).forEach(count); })( { children: roots } );
-    if (seen - 1 !== order.length) throw new Error("holon: rows contain a parent cycle");
+    if (seen - 1 !== order.length) throw new Error("holon: parent cycle");
     function prune(node) {
       if (!node.children.length) { delete node.children; return; }
       delete node.value;
@@ -609,8 +626,7 @@
     return rows.filter(function (r) { return r.join("").trim() !== ""; });
   }
 
-  // CSV columns: id,parent,name,value (header optional; detected when
-  // >=2 first-row cells exactly match a known alias)
+  // header optional: >=2 first-row cells matching an alias
   var CSV_ALIASES = ["id", "parent", "parentid", "name", "label", "title", "value", "weight", "count", "qty", "quantity", "code"];
   function normHead(h) { return String(h).trim().toLowerCase().replace(/[\s_-]+/g, ""); }
   function fromCSV(text) {
@@ -621,7 +637,7 @@
       cells.forEach(function (c) { if (CSV_ALIASES.indexOf(c) >= 0) hits++; });
       if (hits >= 2) {
         head = cells; start = 1;
-        if (head.indexOf("id") < 0 && head.indexOf("code") < 0) throw new Error("holon: CSV header has no id column");
+        if (head.indexOf("id") < 0 && head.indexOf("code") < 0) throw new Error("holon: CSV header lacks id");
       }
     }
     function col(r, names, dflt) {
@@ -642,7 +658,7 @@
     return fromRows(out);
   }
 
-  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.3" };
+  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.4" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

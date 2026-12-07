@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.4 — 2026-12-07
+
+Review round 2 (DeepSeek) leftovers, each reproduced before fixing:
+
+- Arc labels in a diff view now use the drawn denominator (the sum of
+  the siblings as drawn). A removed branch larger than the whole new
+  tree was labelled "10000.0%" while drawn at 99% of its ring; it now
+  reads 99.0%. The detail headline measures removed branches against
+  the old (A-side) totals the same way.
+- `exportSVG()` output is self-contained for arcs: separator strokes
+  (and the ghost dash) are attributes, not CSS, and the font family
+  rides on the SVG element, so an exported file no longer melts
+  sibling arcs into one blob.
+- Mark chips have accessible names (`aria-label` with the part name
+  and its mark state, plus a `title`).
+- Mounting a tree deeper than 2,000 levels throws a clear error
+  instead of a stack overflow in the recursive passes.
+- The Pareto line joins branch names with the locale separator.
+- Docs corrected: the panel lists one number per row; the two-number
+  view is the panel headline (README / ACCESSIBILITY).
+- The Japanese strings file gained one key (`markNone`); the core
+  file is 9.9 KB gzipped.
+
 ## 0.5.3 — 2026-12-07
 
 Second external review round (Sonnet, plus fixes verified locally):

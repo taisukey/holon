@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"></head><body>
+<div id="a"></div><div id="b"></div><div id="c"></div>
+<script src="../holon.js"></script>
+<script>
+// single node
+holon.mount(document.getElementById("a"), { name: "単独", value: 5 }, { hash: false });
+// very long labels + deep chain
+var deep = { name: "とても長い名前のルートノードです", children: [
+  { name: "ものすごく長いラベルを持つ中間ノードその一", children: [
+    { name: "深い階層のリーフノードです", value: 3 },
+    { name: "短い", value: 1 } ] },
+  { name: "乙", value: 2 } ] };
+holon.mount(document.getElementById("b"), deep, { hash: false });
+// zero-value leaf mixed in
+holon.mount(document.getElementById("c"), { name: "R", children: [
+  { name: "ゼロ", value: 0 }, { name: "正", value: 4 } ] }, { hash: false });
+</script></body></html>
