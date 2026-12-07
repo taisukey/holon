@@ -1,0 +1,58 @@
+# Changelog
+
+## 0.4.0 — 2026-12-07
+
+- M1 (series grammar): composition diff. `holon.diffTrees(a, b)`
+  matches two trees (by id first, else by label within a parent)
+  and returns a merged tree plus a summary; mounting with
+  `{ diff: a }` draws b's tree with a-side ghosts kept in place —
+  added parts get the accent outline, removed parts stay as dashed
+  ghosts sized by their old weight, changed parts show
+  "before x% → now y%" in the panel, and the panel head states
+  "追加 n ・ 削除 n ・ 変更 n". Counts name places to look: a
+  subtree counts once, a change once at the highest moved node.
+  Spec shared with ohgi: `series-diff-spec.md`. Ghosts keep the
+  seat they had in the old tree (ohgi's choice, adopted here);
+  a cross-check feeding the same pair of trees to both houses'
+  diffTrees returns identical summaries and per-node states.
+- Verified by `tests/check_diff.mjs` (logic) and
+  `tests/check_diff.py` (browser). Size: 25.1 KB raw / 8.1 KB
+  gzip — within the 10 KB budget, with less headroom than before.
+
+## 0.3.0 — 2026-12-07
+
+- M2 (series grammar): the focus path is written to the URL hash
+  (`#f=<id>/<id>/...`). A view can be shared as a link, a fresh
+  load with that hash starts at that whole, and the browser's
+  back/forward buttons walk the focus history. Opt out with
+  `hash: false`.
+- M4 (series grammar): the detail panel states a Pareto summary —
+  the smallest set of top branches covering about 80% of the
+  current whole, with the actual cumulative share ("全体の 81.3%
+  はこの 3 枝です：…"). Shown only when a proper subset reaches
+  80%.
+- Verified by `tests/check_phase2.py` (browser back / forward /
+  shared link, Pareto text). Size: 19.8 KB raw / 6.5 KB gzip.
+
+## 0.2.0 — 2026-12-06
+
+- Data import: `holon.fromRows(rows)` builds a tree from
+  parent–child rows (the BOM / parts-list shape), and
+  `holon.fromCSV(text)` builds one from CSV text with the same
+  columns (`id,parent,name,value`; header optional, quotes handled).
+- Measured on the keifu series board: 16.8 KB raw / 5.6 KB gzip;
+  mount 15.8 ms at 1,025 nodes and 123.5 ms at 10,101 nodes
+  (Chromium, median of 3).
+- Logo: the A family (a complete whole in the centre) chosen as the
+  main mark; primary / mono / reversed / app-icon / favicon /
+  wordmark set in `logo-proto/`.
+
+## 0.1.0 — 2026-12-05
+
+- First working version. `holon.mount(el, tree, opts)` renders a
+  sunburst where clicking an arc makes that part the whole: shares
+  are re-measured against it, breadcrumbs show the chain of wholes,
+  and the detail panel lists each part's share of the current whole
+  and of the original root.
+- Keyboard operation (Enter / Space on arcs and centre), SVG export.
+- Zero dependencies, single file, ES5-style.

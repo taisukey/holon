@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>holon — bench</title>
+<div id="stage"></div>
+<script src="../holon.js"></script>
+<script>
+// Balanced tree with roughly n nodes: root -> G groups -> leaves.
+function makeTree(n) {
+  var groups = Math.max(2, Math.round(Math.sqrt(n)));
+  var per = Math.max(1, Math.round(n / groups));
+  var root = { id: "root", name: "root", children: [] }, made = 1, gi, li;
+  for (gi = 0; gi < groups; gi++) {
+    var g = { id: "g" + gi, name: "group " + gi, children: [] };
+    for (li = 0; li < per; li++) { g.children.push({ id: "g" + gi + "l" + li, name: "leaf " + gi + "." + li, value: 1 + ((gi * 7 + li) % 9) }); made++; }
+    root.children.push(g); made++;
+  }
+  return { tree: root, nodes: made, midGroup: "g" + Math.floor(groups / 2) };
+}
+window.runBench = function (n) {
+  var spec = makeTree(n);
+  var el = document.getElementById("stage");
+  var t0 = performance.now();
+  var h = holon.mount(el, spec.tree, {});
+  var t1 = performance.now();
+  h.focus(spec.midGroup);
+  var t2 = performance.now();
+  var arcs = el.querySelectorAll("path").length;
+  h.destroy();
+  return { requested: n, nodes: spec.nodes, mount_ms: Math.round((t1 - t0) * 10) / 10, focus_ms: Math.round((t2 - t1) * 10) / 10, arcs: arcs };
+};
+</script>

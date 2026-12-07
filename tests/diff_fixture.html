@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>holon diff fixture</title></head>
+<body>
+<div id="stage"></div>
+<script src="../holon.js"></script>
+<script>
+  var A = { label: "エンジン ASSY", children: [
+    { label: "シリンダー", children: [
+      { label: "ピストン", value: 1 }, { label: "リング", value: 2 } ] },
+    { label: "ヘッド", value: 3 },
+    { label: "クランク", value: 4 },
+    { label: "ケース", value: 4 } ] };
+  var B = { label: "エンジン ASSY", children: [
+    { label: "シリンダー", children: [
+      { label: "ピストン", value: 1 }, { label: "リング", value: 2 } ] },
+    { label: "ヘッド", value: 5 },
+    { label: "クランク", value: 4 },
+    { label: "ターボ", value: 2 } ] };
+  // A total 14, B total 14. Head 3->5 changed, Case gone, Turbo new.
+  holon.mount(document.getElementById("stage"), B, { diff: A, hash: false });
+</script>
+</body>
+</html>

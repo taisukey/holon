@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>holon — どの部分も、それ自体で全体になる</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f7f8; color: #151516;
+         font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; }
+  .col { max-width: 680px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .02em; }
+  .tag { color: #55555c; font-size: 13.5px; margin: 0 0 6px; line-height: 1.7; }
+  .how { color: #55555c; font-size: 12.5px; margin: 0 0 18px; line-height: 1.7;
+         border-left: 3px solid #151516; padding-left: 10px; }
+  .note { color: #55555c; font-size: 12.5px; margin-top: 16px; line-height: 1.8; }
+  #log { font-size: 12px; color: #55555c; margin-top: 8px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>holon</h1>
+  <p class="tag">木の各ノードを、それ自体で全体として扱えるデータ — どの部分も、選べば全体になる。</p>
+  <p class="how">弧を押すと、その部分が中心に来て全体になり直す。割合はすべて「いまの全体」に対して測り直される。中心を押すと一段外へ戻る。</p>
+  <div id="stage"></div>
+  <div id="log" aria-live="polite"></div>
+  <p class="note">例はエンジンASSYの構成（葉の重みは個数）。ピストンを押してみると、ピストンが全体になり、リングとピンがその中身として 100% に開く — それが holon（全体であると同時に部分であるもの、ケストラー 1967）の振る舞いそのもの。</p>
+</div>
+<script src="./holon.js"></script>
+<script>
+"use strict";
+var DATA = {
+  label: "エンジン\nASSY",
+  children: [
+    { label: "シリンダー", children: [
+      { label: "ピストン φ52", children: [
+        { label: "リングセット", value: 1 },
+        { label: "ピストンピン", children: [
+          { label: "軽量ピン", value: 1 },
+          { label: "サークリップ", value: 2 }
+        ]}
+      ]},
+      { label: "ガスケット", value: 1 }
+    ]},
+    { label: "ヘッド", value: 3 },
+    { label: "クランク", children: [
+      { label: "コンロッド", value: 2 },
+      { label: "ベアリング", value: 2 }
+    ]},
+    { label: "ケース", value: 4 }
+  ]
+};
+var log = document.getElementById("log");
+window._holon = holon.mount(document.getElementById("stage"), DATA, {
+  onFocus: function (id, node) {
+    log.textContent = "いまの全体: " + node._label.replace("\n", " ") + "（合計 " + node._total + "）";
+  }
+});
+log.textContent = "いまの全体: エンジン ASSY";
+</script>
+</body>
+</html>
