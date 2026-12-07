@@ -20,6 +20,8 @@
     before: "前",
     decisionList: "決定リスト",
     markNone: "印なし",
+    openPage: "部品ページを開く",
+    closeBtn: "閉じる",
     exportCSV: "CSVで書き出し",
     exportJSON: "JSONで書き出し",
     colon: "：", parenOpen: "（", parenClose: "）", sep: " ／ ", midSep: " ・ "

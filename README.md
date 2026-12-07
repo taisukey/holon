@@ -10,7 +10,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 9.9 KB gzip** (`holon.js`, 32.8 KB raw) — plain
+- **One file, 11.0 KB gzip** (`holon.js`, 37.4 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
@@ -83,6 +83,21 @@ CSV text with the same columns (`id,parent,name,value`; header optional):
 ```js
 holon.mount(el, holon.fromCSV(csvText));
 ```
+
+## Photos
+
+A node may carry `img` (an image URL or path), `href` (its own page)
+and `note` (a short memo) — as object fields, as row fields, or as
+extra CSV columns (`img,href,note` after `value`). With them:
+
+- the focused part's photo fills the centre, ringed in vermilion;
+- the panel lists a thumbnail per part;
+- clicking a thumbnail opens a quick view: the photo framed whole,
+  its share of the root, the note, and an "Open part page" button
+  when `href` is set.
+
+`demo-photo.html` shows this with `sample-bom.csv` and photos from
+Wikimedia Commons (credits in `demo-img/CREDITS.md`).
 
 ## API
 

@@ -28,6 +28,8 @@
     changed: "changed",
     before: "was",
     decisionList: "Decision list",
+    openPage: "Open part page",
+    closeBtn: "Close",
     markNone: "no mark",
     exportCSV: "Export CSV",
     exportJSON: "Export JSON",
@@ -38,7 +40,7 @@
     if (cssDone) return; cssDone = true;
     var s = mkEl("style");
     s.textContent = [
-      ".hl{font-size:13px;line-height:1.55;color:var(--hl-fg,#151516);font-family:var(--hl-font,system-ui,sans-serif)}",
+      ".hl{position:relative;font-size:13px;line-height:1.55;color:var(--hl-fg,#151516);font-family:var(--hl-font,system-ui,sans-serif)}",
       ".hl *{box-sizing:border-box}",
       ".hl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}",
       ".hl-crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1}",
@@ -51,6 +53,15 @@
       ".hl-centre{cursor:pointer}",
       ".hl-centre text{fill:#f7f7f8;text-anchor:middle;pointer-events:none}",
       ".hl-sr{position:absolute;width:1px;height:1px;overflow:hidden}",
+      ".hl-thumb{width:28px;height:28px;border-radius:7px;vertical-align:-9px;margin-right:7px;cursor:pointer;border:1px solid var(--hl-border,#15151622);object-fit:cover}",
+      ".hl-quick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f7f7f8cc;z-index:5}",
+      ".hl-qcard{background:#fff;border:1px solid var(--hl-border,#15151633);border-radius:14px;padding:16px;width:280px;box-shadow:0 10px 32px #15151630}",
+      ".hl-qcard img{width:100%;height:180px;object-fit:contain;border:1px solid var(--hl-border,#15151633);border-radius:9px;background:#f7f7f8;padding:8px;box-sizing:border-box}",
+      ".hl-qcard h4{margin:10px 0 4px;font-size:15px}",
+      ".hl-qcard p{margin:2px 0;color:var(--hl-muted,#55555c);font-size:12.5px}",
+      ".hl-qrow{display:flex;gap:8px;margin-top:12px}",
+      ".hl-qbtn{flex:1;text-align:center;font:inherit;padding:7px 10px;border-radius:99px;background:var(--hl-fg,#151516);color:var(--hl-bg,#f7f7f8);text-decoration:none;border:none;cursor:pointer}",
+      ".hl-qclose{font:inherit;padding:7px 12px;border-radius:99px;background:transparent;border:1px solid var(--hl-border,#15151633);cursor:pointer;color:inherit}",
       ".hl-detail{border-top:1px solid var(--hl-border,#15151622);margin-top:10px;padding-top:10px}",
       ".hl-detail h3{margin:0 0 4px;font-size:15px}",
       ".hl-pareto,.hl-diffsum{font-weight:600;color:var(--hl-fg,#151516)!important}",
@@ -154,6 +165,22 @@
     var liveEl = mkEl("div");
     liveEl.className = "hl-sr"; liveEl.setAttribute("aria-live", "polite");
     el.appendChild(bar); el.appendChild(stage); el.appendChild(detail); el.appendChild(liveEl);
+    var quickEl = mkEl("div"); quickEl.className = "hl-quick"; quickEl.style.display = "none";
+    el.appendChild(quickEl);
+    function openQuick(node) {
+      if (!node) return;
+      quickEl.innerHTML = "<div class='hl-qcard'>" +
+        (node.img ? "<img src='" + esc(node.img) + "' alt='" + esc(node._label) + "'>" : "") +
+        "<h4>" + esc(node._label) + "</h4>" +
+        "<p>" + esc(strings.shareOfRoot.replace("{pct}", fmtPct(rootDenom(node)))) + "</p>" +
+        (node.note ? "<p>" + esc(node.note) + "</p>" : "") +
+        "<div class='hl-qrow'>" +
+        (node.href ? "<a class='hl-qbtn' href='" + esc(node.href) + "' target='_blank' rel='noopener'>" + esc(strings.openPage) + "</a>" : "") +
+        "<button type='button' class='hl-qclose'>" + esc(strings.closeBtn) + "</button></div></div>";
+      quickEl.style.display = "flex";
+      quickEl.querySelector(".hl-qclose").addEventListener("click", function () { quickEl.style.display = "none"; });
+    }
+    quickEl.addEventListener("click", function (e) { if (e.target === quickEl) quickEl.style.display = "none"; });
 
     function pathTo(node) {
       var p = [], cur = node;
@@ -310,6 +337,27 @@
       c.setAttribute("r", isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3); // leaf whole: larger centre
       c.setAttribute("fill", "#151516");
       g.appendChild(c);
+      if (focusNode.img) {
+        var cR = isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3;
+        var clip = document.createElementNS(NS, "clipPath"); clip.setAttribute("id", "hlc" + Math.floor(Math.random() * 1e9));
+        var cc = document.createElementNS(NS, "circle");
+        cc.setAttribute("cx", size / 2); cc.setAttribute("cy", size / 2); cc.setAttribute("r", cR);
+        clip.appendChild(cc); svg.appendChild(clip);
+        var im = document.createElementNS(NS, "image");
+        im.setAttribute("x", size / 2 - cR); im.setAttribute("y", size / 2 - cR);
+        im.setAttribute("width", cR * 2); im.setAttribute("height", cR * 2);
+        im.setAttribute("clip-path", "url(#" + clip.getAttribute("id") + ")");
+        im.setAttribute("preserveAspectRatio", "xMidYMid slice");
+        im.setAttribute("href", focusNode.img);
+        g.appendChild(im);
+      }
+      if (focusNode._parent) {
+        var ring = document.createElementNS(NS, "circle");
+        ring.setAttribute("cx", size / 2); ring.setAttribute("cy", size / 2);
+        ring.setAttribute("r", (isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0) - 2);
+        ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "#e8481f"); ring.setAttribute("stroke-width", "3");
+        g.appendChild(ring);
+      }
       var lines = String(focusNode._label).split("\n");
       if (isLeafFocus) lines.push(fmtPct(root._total ? focusNode._total / root._total : 0));
       lines.forEach(function (ln, i) {
@@ -317,6 +365,7 @@
         t.setAttribute("x", size / 2); t.setAttribute("y", size / 2 + (i - (lines.length - 1) / 2) * 15 + 4);
         t.setAttribute("font-size", "12");
         t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // for exportSVG
+        if (focusNode.img) { t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.65)"); t.setAttribute("stroke-width", "3"); }
         t.textContent = ln.length > 8 ? ln.slice(0, 7) + "…" : ln;
         g.appendChild(t);
       });
@@ -371,7 +420,7 @@
     function renderDetail() {
       var n = selected || focusNode;
       var kids = n.children || [];
-      var html = "<h3>" + esc(n._label) + "</h3>" +
+      var html = "<h3>" + (n.img ? "<img class='hl-thumb' data-quick='1' src='" + esc(n.img) + "' alt=''>" : "") + esc(n._label) + "</h3>" +
         (diffSummary ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + esc(strings.colon) +
           esc(strings.added) + " " + diffSummary.added + esc(strings.midSep) +
           esc(strings.removed) + " " + diffSummary.removed + esc(strings.midSep) +
@@ -395,7 +444,7 @@
               esc(kid._label + " — " + (mm || strings.markNone)) + "' title='" + esc(mm || strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
           }
-          html += "<li><span>" + chip + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
+          html += "<li><span>" + chip + (kid.img ? "<img class='hl-thumb' data-quick='" + esc(kid._id) + "' src='" + esc(kid.img) + "' alt=''>" : "") + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
             esc(val) + "</span></li>";
         });
         html += "</ul>";
@@ -431,6 +480,13 @@
       for (var c = 0; c < chips.length; c++) (function (b) {
         b.addEventListener("click", function () { cycleMark(b.getAttribute("data-mark")); });
       })(chips[c]);
+      var ths = detail.querySelectorAll("img[data-quick]");
+      for (var q = 0; q < ths.length; q++) (function (im) {
+        im.addEventListener("click", function () {
+          var id = im.getAttribute("data-quick");
+          openQuick(id === "1" ? n : byId[id]);
+        });
+      })(ths[q]);
       var exps = detail.querySelectorAll("button[data-exp]");
       for (var x = 0; x < exps.length; x++) (function (b) {
         b.addEventListener("click", function () {
@@ -588,6 +644,9 @@
       if (byId[String(r.id)]) throw new Error("holon: duplicate id " + r.id);
       n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
       if (r.value != null && r.value !== "") n.value = +r.value;
+      if (r.img) n.img = String(r.img);
+      if (r.href) n.href = String(r.href);
+      if (r.note) n.note = String(r.note);
       byId[n.id] = n; order.push(r);
     }
     var roots = [];
@@ -627,7 +686,7 @@
   }
 
   // header optional: >=2 first-row cells matching an alias
-  var CSV_ALIASES = ["id", "parent", "parentid", "name", "label", "title", "value", "weight", "count", "qty", "quantity", "code"];
+  var CSV_ALIASES = ["id", "parent", "parentid", "name", "label", "title", "value", "weight", "count", "qty", "quantity", "code", "img", "image", "photo", "picture", "href", "url", "link", "note", "notes", "memo"];
   function normHead(h) { return String(h).trim().toLowerCase().replace(/[\s_-]+/g, ""); }
   function fromCSV(text) {
     var grid = parseCSV(text), head = null, start = 0, out = [], i, r;
@@ -652,13 +711,16 @@
         id: trimmed(col(r, ["id", "code"], 0)),
         parent: trimmed(col(r, ["parent", "parentid"], 1)),
         name: trimmed(col(r, ["name", "label", "title"], 2)),
-        value: col(r, ["value", "qty", "quantity", "count", "weight"], 3)
+        value: col(r, ["value", "qty", "quantity", "count", "weight"], 3),
+        img: trimmed(col(r, ["img", "image", "photo", "picture"], 4)),
+        href: trimmed(col(r, ["href", "url", "link"], 5)),
+        note: trimmed(col(r, ["note", "notes", "memo"], 6))
       });
     }
     return fromRows(out);
   }
 
-  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.4" };
+  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

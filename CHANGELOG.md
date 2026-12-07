@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07
+
+Photos, as a data feature. A node may carry `img`, `href` and
+`note`; `fromRows` and `fromCSV` pass them through (CSV columns
+`img,href,note` after `value`; aliases include `photo`, `url`,
+`memo`). With an `img` present:
+
+- the focused part's photo fills the centre disc, clipped round,
+  with the vermilion ring that marks "the part that became the
+  whole";
+- panel rows and the panel headline show thumbnails;
+- clicking a thumbnail opens a quick view — the photo framed whole
+  (never cropped), the part's share of the root, its note, and an
+  "Open part page" button when `href` is set.
+
+Ships with `demo-photo.html`, `sample-bom.csv` and CC / public
+domain photos in `demo-img/` (credits in `demo-img/CREDITS.md`).
+The photo layer grows the core file to 11.0 KB gzipped.
+
 ## 0.5.4 — 2026-12-07
 
 Review round 2 (DeepSeek) leftovers, each reproduced before fixing:
