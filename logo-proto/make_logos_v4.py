@@ -60,13 +60,18 @@ def svg(body, size=240, bg=PAPER):
 (OUT / "A3_mono.svg").write_text(svg(mark(120, 120, 1.0, INK, PAPER, INK, mono=True)))
 # reversed (paper mark on ink)
 (OUT / "A3_reversed.svg").write_text(svg(mark(120, 120, 1.0, PAPER, INK, ACCENT), bg=INK))
-# app icon: ink tile, paper rings, mini in fully opaque accent
-body = f'<rect x="14" y="14" width="212" height="212" rx="46" fill="{INK}"/>'
+# app icon: ink tile full-bleed, the mark scaled to 0.78 so the outer
+# ring never reaches the tile's rounded corners (v4.1 fix, 2026-12-07:
+# at full scale the ring spilled past the corners and left heavy
+# black wedges outside the tile)
+body = f'<rect width="240" height="240" rx="52" fill="{INK}"/>'
+body += '<g transform="translate(120 120) scale(0.78) translate(-120 -120)">'
 body += ring(120, 120, 66, 88, [3, 2, 2, 1], PAPER, 0.92)
 body += ring(120, 120, 92, 114, [1, 2, 1, 3, 1], PAPER, 0.7)
 body += f'<circle cx="120" cy="120" r="60" fill="{INK}"/>'
 body += mini_whole(120, 120, 54, ACCENT)
-(OUT / "D3_appicon.svg").write_text(svg(body))
+body += '</g>'
+(OUT / "D3_appicon.svg").write_text(svg(body, bg=None))
 # favicon-simplified: one bold ring + bold mini (for 16px duty)
 body = ring(120, 120, 62, 112, [3, 2, 2, 1], INK, 0.92)
 body += f'<circle cx="120" cy="120" r="56" fill="{PAPER}"/>'

@@ -1,5 +1,7 @@
 [English](README.md) · [日本語](README.ja.md)
 
+<p align="center"><img src="logo-proto/E3_wordmark.svg" width="320" alt="holon — every part is a whole"></p>
+
 # holon
 
 A tiny sunburst where every part can become the whole.
@@ -122,6 +124,22 @@ node tests/check_import.mjs                       # fromRows / fromCSV
 ~/workspace/card-proto/venv/bin/python tests/check_demo.py   # browser check
 ~/workspace/card-proto/venv/bin/python tests/check_phase2.py # hash + Pareto
 ```
+
+## Logo
+
+<p>
+<img src="logo-proto/A3_primary.svg" width="120" alt="holon mark">
+<img src="logo-proto/D3_appicon.svg" width="120" alt="holon app icon">
+<img src="logo-proto/E3_wordmark.svg" width="260" alt="holon wordmark">
+</p>
+
+The mark is the A family: a sunburst whose centre holds a complete
+small sunburst — the part that became the whole — in the accent
+colour (#e8481f), used only for that sign. The set in `logo-proto/`
+covers A3 primary / transparent / mono (print and engraving) /
+reversed (dark surfaces), the D3 app icon, the F3 simplified
+favicon for 16 px duty, and the E3 wordmark. The A family is the
+main candidate (chosen 2026-12-06); the fan family is kept on hold.
 
 ## License
 

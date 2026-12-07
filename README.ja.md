@@ -1,5 +1,7 @@
 [English](README.md) · [日本語](README.ja.md)
 
+<p align="center"><img src="logo-proto/E3_wordmark.svg" width="320" alt="holon — every part is a whole"></p>
+
 # holon
 
 どの部分も全体になれる、小さなサンバーストです。
@@ -100,6 +102,16 @@ node tests/check_import.mjs                       # fromRows / fromCSV
 ~/workspace/card-proto/venv/bin/python tests/check_demo.py   # 実ブラウザ検証
 ~/workspace/card-proto/venv/bin/python tests/check_phase2.py # ハッシュ＋Pareto
 ```
+
+## ロゴ
+
+<p>
+<img src="logo-proto/A3_primary.svg" width="120" alt="holon のマーク">
+<img src="logo-proto/D3_appicon.svg" width="120" alt="holon のアプリアイコン">
+<img src="logo-proto/E3_wordmark.svg" width="260" alt="holon のワードマーク">
+</p>
+
+マークは A 系統です。サンバーストの中心に、小さな完全なサンバースト（全体になった部分）が座り、朱（#e8481f）はその印だけに使います。`logo-proto/` の一式は、A3 正本／透過／単色（印刷・刻印用）／反転（暗い地用）、D3 アプリアイコン、F3 ファビコン簡略版（16px 用）、E3 ワードマークです。A 系統が本命候補（2026-12-06 選択）で、扇の系統は保留として残してあります。
 
 ## ライセンス
 
