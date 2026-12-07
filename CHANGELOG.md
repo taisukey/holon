@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.2 — 2026-12-07
+
+The three remaining items from the review round:
+
+- A focused leaf now gets a larger centre showing its name and
+  its share of the root, instead of a small disc in a big blank.
+- Distribution: the file loads as a CommonJS module as well as a
+  browser global. UI strings default to English; the Japanese set
+  ships as `holon.jaStrings` (pass it as `opts.strings`), and the
+  punctuation (colon, parentheses) is part of the string set.
+- Accessibility: keyboard focus survives re-renders (activating
+  an arc moves focus to the new whole's centre; cycling a mark
+  returns focus to the chip), and arc labels carry a subtle halo
+  so they stay legible on light fills. ACCESSIBILITY.md updated
+  to match, including the honest gaps that remain.
+
+Size: 31.9 KB raw / 9.9 KB gzip — inside the 10 KB series
+budget, with little headroom left.
+
 ## 0.5.1 — 2026-12-07
 
 Fixes from an external review round (Sonnet, via Claude Desktop;

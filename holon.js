@@ -13,6 +13,26 @@
   var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
                          "#7a6a9a", "#4f7d74", "#9a5a3c", "#5c6b8a"];
   var DEFAULT_STRINGS = {
+    reset: "Back to the whole",
+    upHint: "Press the centre to step out",
+    shareOfWhole: "of the current whole",
+    shareOfRoot: "of the root",
+    parts: "parts",
+    focus: "Make this the whole",
+    up: "Step out",
+    pareto: "{pct} of the whole sits in these {n} branches",
+    diffSummary: "Diff vs previous",
+    added: "added",
+    removed: "removed",
+    changed: "changed",
+    before: "was",
+    decisionList: "Decision list",
+    exportCSV: "Export CSV",
+    exportJSON: "Export JSON",
+    colon: ": ", parenOpen: "(", parenClose: ")"
+  };
+  // Japanese UI strings: holon.mount(el, tree, { strings: holon.jaStrings })
+  var STRINGS_JA = {
     reset: "全体に戻る",
     upHint: "中心を押すと一段外へ",
     shareOfWhole: "いまの全体の中で",
@@ -28,7 +48,8 @@
     before: "前",
     decisionList: "決定リスト",
     exportCSV: "CSVで書き出し",
-    exportJSON: "JSONで書き出し"
+    exportJSON: "JSONで書き出し",
+    colon: "：", parenOpen: "（", parenClose: "）"
   };
 
   var cssDone = false;
@@ -89,7 +110,8 @@
 
     var root = null, byId = {}, parentOf = {}, focusNode = null, selected = null, diffSummary = null;
     // M3 marks: active only when opts.marks is passed (even if empty)
-    var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: a key like "constructor" must not pick up inherited values
+    var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: no inherited keys
+    var restoreArcId = null, restoreChipKey = null; // focus restore (A11y)
     if (opts.marks) for (var mk in opts.marks) if (MARK_GLYPH[opts.marks[mk]]) marksState[mk] = opts.marks[mk];
     function keyOfNode(node) {
       if (node.id != null && node.id !== "") return String(node.id);
@@ -100,6 +122,7 @@
       var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
       if (next) marksState[key] = next; else delete marksState[key];
       if (opts.onMark) { var snap = {}; for (var sk in marksState) snap[sk] = marksState[sk]; opts.onMark(key, next, snap); }
+      restoreChipKey = key;
       render();
     }
 
@@ -198,6 +221,7 @@
     }
 
     function render() {
+      var restoreEl = null, centreEl = null;
       // breadcrumbs: the chain of wholes this holon sits inside
       crumbs.innerHTML = "";
       var path = pathTo(focusNode);
@@ -217,7 +241,7 @@
       var svg = document.createElementNS(NS, "svg");
       svg.setAttribute("viewBox", "0 0 " + size + " " + size);
       svg.setAttribute("width", size); svg.setAttribute("height", size);
-      svg.setAttribute("role", "group"); // not "img": that would make the inner buttons presentational to screen readers
+      svg.setAttribute("role", "group"); // "group", not "img" (inner buttons stay reachable)
       svg.setAttribute("aria-label", focusNode._label);
       function pt(r, a) { return [size / 2 + r * Math.cos(a), size / 2 + r * Math.sin(a)]; }
       function arcPath(rIn, rOut, a0, a1) {
@@ -243,7 +267,7 @@
           var kid = kids[i];
           var span = (a1 - a0) * (dispTotal ? kid._total / dispTotal : 0);
           var rIn = R0 + depth * RW, rOut = rIn + RW;
-          if (span * rOut < 1) { a += span; continue; } // sub-pixel arcs are not drawn (also drops zero-value slivers); the panel still lists them
+          if (span * rOut < 1) { a += span; continue; } // sub-pixel arcs skipped; the panel still lists them
           var p = document.createElementNS(NS, "path");
           p.setAttribute("d", arcPath(rIn, rOut, a, a + span));
           p.setAttribute("fill", colorOf(kid));
@@ -260,9 +284,10 @@
           p.setAttribute("role", "button");
           p.setAttribute("aria-label", kid._label + " " + fmtPct(shareOf(kid)) +
             (kid._diff === "gone" ? " " + strings.removed : kid._diff === "new" ? " " + strings.added : ""));
+          if (kid._id === restoreArcId) restoreEl = p;
           (function (kid2) {
-            p.addEventListener("click", function () { api.focus(kid2._id); });
-            p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.focus(kid2._id); } });
+            p.addEventListener("click", function () { restoreArcId = kid2._id; api.focus(kid2._id); });
+            p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArcId = kid2._id; api.focus(kid2._id); } });
           })(kid);
           var title = document.createElementNS(NS, "title");
           title.textContent = kid._label + " — " + fmtPct(shareOf(kid));
@@ -272,7 +297,8 @@
             var mid = a + span / 2, rm = (rIn + rOut) / 2, pos = pt(rm, mid);
             var t = document.createElementNS(NS, "text");
             t.setAttribute("x", pos[0]); t.setAttribute("y", pos[1] + 4); t.setAttribute("class", "hl-lab");
-            t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); // presentation attrs so exportSVG stands alone
+            t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); // for exportSVG
+            t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.45)"); t.setAttribute("stroke-width", "2.5"); // label halo
             var lab = kid._label;
             var mg = markMode ? MARK_GLYPH[marksState[keyOfNode(kid)]] : null;
             t.textContent = (lab.length > 9 ? lab.slice(0, 8) + "…" : lab) + (mg ? " " + mg : "");
@@ -288,19 +314,23 @@
       var g = document.createElementNS(NS, "g");
       g.setAttribute("class", "hl-centre");
       var c = document.createElementNS(NS, "circle");
-      c.setAttribute("cx", size / 2); c.setAttribute("cy", size / 2); c.setAttribute("r", R0 - 3);
+      var isLeafFocus = !(focusNode.children && focusNode.children.length);
+      c.setAttribute("cx", size / 2); c.setAttribute("cy", size / 2);
+      c.setAttribute("r", isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3); // leaf whole: larger centre
       c.setAttribute("fill", "#151516");
       g.appendChild(c);
       var lines = String(focusNode._label).split("\n");
+      if (isLeafFocus) lines.push(fmtPct(root._total ? focusNode._total / root._total : 0));
       lines.forEach(function (ln, i) {
         var t = document.createElementNS(NS, "text");
         t.setAttribute("x", size / 2); t.setAttribute("y", size / 2 + (i - (lines.length - 1) / 2) * 15 + 4);
         t.setAttribute("font-size", "12");
-        t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // presentation attrs so exportSVG stands alone
+        t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // for exportSVG
         t.textContent = ln.length > 8 ? ln.slice(0, 7) + "…" : ln;
         g.appendChild(t);
       });
       if (focusNode._parent) {
+        centreEl = g;
         g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
         g.setAttribute("aria-label", strings.up);
         g.addEventListener("click", function () { api.up(); });
@@ -309,6 +339,13 @@
       svg.appendChild(g);
       stage.appendChild(svg);
       renderDetail();
+      if (restoreEl) { restoreEl.focus(); restoreEl = null; restoreArcId = null; }
+      else if (restoreArcId != null && centreEl && focusNode._id === restoreArcId) { centreEl.focus(); restoreArcId = null; }
+      if (restoreChipKey) {
+        var chips = detail.querySelectorAll(".hl-mark");
+        for (var ci = 0; ci < chips.length; ci++) if (chips[ci].getAttribute("data-mark") === restoreChipKey) { chips[ci].focus(); break; }
+        restoreChipKey = null;
+      }
     }
 
     function paretoLine(n, kids) {
@@ -324,14 +361,14 @@
       if (picked.length >= kids.length) return ""; // needs every branch: no summary value
       var names = picked.map(function (k) { return k._label + " " + fmtPct(k._total / n._total); }).join(" ・ ");
       var head = strings.pareto.replace("{pct}", fmtPct(acc / n._total)).replace("{n}", String(picked.length));
-      return "<p class='hl-pareto'>" + esc(head) + "：" + esc(names) + "</p>";
+      return "<p class='hl-pareto'>" + esc(head) + esc(strings.colon) + esc(names) + "</p>";
     }
 
     function renderDetail() {
       var n = selected || focusNode;
       var kids = n.children || [];
       var html = "<h3>" + esc(n._label) + "</h3>" +
-        (diffSummary ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + "：" +
+        (diffSummary ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + esc(strings.colon) +
           esc(strings.added) + " " + diffSummary.added + " ・ " +
           esc(strings.removed) + " " + diffSummary.removed + " ・ " +
           esc(strings.changed) + " " + diffSummary.changed + "</p>" : "") +
@@ -343,9 +380,9 @@
         html += "<ul>";
         kids.forEach(function (kid) {
           var val;
-          if (kid._diff === "gone") val = strings.removed + "（" + strings.before + " " + fmtPct(n._prevTotal ? (kid._prevTotal || 0) / n._prevTotal : 0) + "）";
-          else if (kid._diff === "changed" && n._prevTotal) val = fmtPct(n._total ? kid._total / n._total : 0) + "（" + strings.before + " " + fmtPct((kid._prevTotal || 0) / n._prevTotal) + "）";
-          else if (kid._diff === "new") val = fmtPct(n._total ? kid._total / n._total : 0) + "（" + strings.added + "）";
+          if (kid._diff === "gone") val = strings.removed + strings.parenOpen + strings.before + " " + fmtPct(n._prevTotal ? (kid._prevTotal || 0) / n._prevTotal : 0) + strings.parenClose;
+          else if (kid._diff === "changed" && n._prevTotal) val = fmtPct(n._total ? kid._total / n._total : 0) + strings.parenOpen + strings.before + " " + fmtPct((kid._prevTotal || 0) / n._prevTotal) + strings.parenClose;
+          else if (kid._diff === "new") val = fmtPct(n._total ? kid._total / n._total : 0) + strings.parenOpen + strings.added + strings.parenClose;
           else val = fmtPct(n._total ? kid._total / n._total : 0);
           var chip = "";
           if (markMode) {
@@ -366,7 +403,7 @@
       if (markMode) {
         var drows = decisionList(root, marksState);
         if (drows.length) {
-          html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + "（" + drows.length + "）</h3><ul>";
+          html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + strings.parenOpen + drows.length + strings.parenClose + "</h3><ul>";
           drows.forEach(function (r) {
             html += "<li><span>" + esc(MARK_GLYPH[r.mark] + " " + r.name) + "</span><span>" + fmtPct(r.share) + "</span></li>";
           });
@@ -395,7 +432,7 @@
           var rows = decisionList(root, marksState);
           var isCsv = b.getAttribute("data-exp") === "csv";
           var text = isCsv ? marksToCSV(rows) : JSON.stringify(rows, null, 2);
-          var blob = new Blob([isCsv ? "\uFEFF" + text : text], { type: isCsv ? "text/csv" : "application/json" }); // BOM so Excel on Windows reads the Japanese names
+          var blob = new Blob([isCsv ? "\uFEFF" + text : text], { type: isCsv ? "text/csv" : "application/json" }); // BOM for Excel
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = isCsv ? "holon-decisions.csv" : "holon-decisions.json";
@@ -451,7 +488,7 @@
       if (k === "children" || k.charAt(0) === "_") continue;
       c[k] = n[k];
     }
-    if (n._diff) c._diff = n._diff; // kept so decisionList can exclude ghosts
+    if (n._diff) c._diff = n._diff; // decisionList excludes ghosts via this
     if (n._totalB != null) c._totalB = n._totalB;
     if (n.children) c.children = n.children.map(cloneTree);
     return c;
@@ -572,7 +609,7 @@
       if (inQ) {
         if (c === "\"") { if (text.charAt(i + 1) === "\"") { cell += "\""; i++; } else inQ = false; }
         else cell += c;
-      } else if (c === "\"" && cell === "") inQ = true; // a quote opens only at a cell start; a mid-cell " (inches) stays literal
+      } else if (c === "\"" && cell === "") inQ = true; // quote opens only at a cell start
       else if (c === ",") { row.push(cell); cell = ""; }
       else if (c === "\n") { row.push(cell); cell = ""; rows.push(row); row = []; }
       else cell += c;
@@ -610,5 +647,7 @@
     return fromRows(out);
   }
 
-  global.holon = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.5.1" };
-})(typeof window !== "undefined" ? window : this);
+  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, jaStrings: STRINGS_JA, version: "0.5.2" };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.holon = api;
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

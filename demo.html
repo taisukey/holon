@@ -52,6 +52,7 @@ var DATA = {
 };
 var log = document.getElementById("log");
 window._holon = holon.mount(document.getElementById("stage"), DATA, {
+  strings: holon.jaStrings,
   onFocus: function (id, node) {
     log.textContent = "いまの全体: " + node._label.replace("\n", " ") + "（合計 " + node._total + "）";
   }

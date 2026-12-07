@@ -14,6 +14,7 @@
   window.__marks = { pis: "flag" };
   holon.mount(document.getElementById("stage"), tree, {
     hash: false,
+    strings: holon.jaStrings,
     marks: window.__marks,
     onMark: function (key, mark, marks) {
       window.__marks = marks;

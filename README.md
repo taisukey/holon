@@ -10,7 +10,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 9.4 KB gzip** (`holon.js`, 30.0 KB raw) — plain
+- **One file, 9.9 KB gzip** (`holon.js`, 31.9 KB raw) — plain
   script tag, no build step, no framework
 - **Runs on old browsers** — plain ES5-style code
 - **Zero dependencies** — nothing else arrives with it
@@ -103,7 +103,7 @@ holon.mount(el, holon.fromCSV(csvText));
 | option `diff: a` | Mounts b with a as the previous revision |
 
 Options: `size` (default 560), `palette` (branch colours, used as
-signs), `strings` (UI labels), `hash` (default true).
+signs), `strings` (UI labels; English by default — pass `holon.jaStrings` for Japanese), `hash` (default true). It also loads as a CommonJS module (`require("holon")`).
 
 ## Measured, not promised
 

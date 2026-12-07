@@ -1,7 +1,7 @@
 # Accessibility
 
 What holon does — and does not — do about accessibility, stated
-plainly so nobody has to guess. This document describes holon 0.2.0.
+plainly so nobody has to guess. This document describes holon 0.5.2.
 If you find a gap that is not listed here, please open an issue.
 
 ## What works
@@ -21,9 +21,16 @@ If you find a gap that is not listed here, please open an issue.
   The centre is also a button ("up" / one level out). Breadcrumbs
   are real `<button>` elements, and the current whole is marked
   with `aria-current`.
-- **The chart announces its subject.** The SVG carries `role="img"`
-  and an `aria-label` naming the current whole, so a focus change
-  re-announces what is now being looked at.
+- **The chart announces its subject.** The SVG carries
+  `role="group"` (not `img`, which would hide the inner buttons
+  from assistive technology) and an `aria-label` naming the
+  current whole.
+- **Keyboard focus survives re-renders.** Activating an arc moves
+  focus to the centre of the new whole; cycling a mark returns
+  focus to the same chip. Focus is never dropped to the page top.
+- **Labels carry a halo.** Arc labels are drawn with a subtle dark
+  outline (paint-order stroke) so they stay legible on light
+  fills; the panel remains the high-contrast reading path.
 - **No animation to reduce.** holon renders instantly and has no
   transitions, so there is no motion that needs a
   `prefers-reduced-motion` accommodation.
@@ -39,9 +46,12 @@ If you find a gap that is not listed here, please open an issue.
   same information in linear form and is the recommended reading
   path.
 - **Small arcs are hard pointer targets.** A part whose share is
-  tiny draws a thin arc. The same part is always reachable as a
-  full-size row in the detail panel, and by keyboard through the
-  arc's button semantics where the arc exists.
+  tiny draws a thin arc, and arcs thinner than a pixel are not
+  drawn at all. The same part is always reachable as a full-size
+  row in the detail panel.
+- **Label contrast is best-effort.** On the lightest fills the
+  label text does not reach WCAG AA contrast even with the halo.
+  The panel carries the same numbers in ordinary text.
 - **Focus outline styling is the browser default.** holon does not
   restyle focus outlines; a host page's CSS wins.
 
