@@ -74,7 +74,7 @@ holon.mount(el, holon.fromCSV(csvText));
 - パネルに部品ごとのサムネイルが並びます。
 - サムネイルを押すと「すぐ見る」が開きます。枠に収まる写真全体、ルートに対する割合、メモ、そして `href` がある場合は「部品ページを開く」ボタンが出ます。
 
-`demo-photo.html` が `sample-bom.csv` と Wikimedia Commons の写真（出典は `demo-img/CREDITS.md`）でこの形を示しています。
+`demo-photo.html` が `sample-bom.csv` と Wikimedia Commons の写真（出典は `demo-img/CREDITS.md`）でこの形を示しています。`playground.html` ではエンジン BOM と自転車のサンプルを切り替えられ、表示中のデータを CSV／JSON でダウンロードできます。
 
 ## API
 

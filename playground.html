@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>holon — Playground</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #f7f7f8; color: #151516; font-family: system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.lead { color: #55555c; font-size: 13.5px; line-height: 1.7; margin: 0 0 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .row button { font: inherit; font-size: 13px; padding: 6px 14px; border: 1px solid #15151633; border-radius: 99px; background: transparent; color: inherit; cursor: pointer; }
+  .row button[aria-pressed="true"] { background: #151516; color: #f7f7f8; }
+  .row .sp { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>holon — Playground</h1>
+  <p class="lead">サンプルデータを切り替えて触れます。いま表示しているデータは、CSV（写真の列つき）と JSON でダウンロードできます。そのまま自分の BOM に差し替える出発点にどうぞ。</p>
+  <div class="row" role="group" aria-label="データセット">
+    <button type="button" id="ds-engine" aria-pressed="true">エンジン BOM（写真つき）</button>
+    <button type="button" id="ds-bike" aria-pressed="false">自転車</button>
+    <span class="sp"></span>
+    <button type="button" id="dl-csv">CSV をダウンロード</button>
+    <button type="button" id="dl-json">JSON をダウンロード</button>
+  </div>
+  <div id="stage"></div>
+</main>
+<script src="./holon.js"></script>
+<script src="./holon.ja.js"></script>
+<script>
+  var ENGINE_CSV = "id,parent,name,value,img,href,note\n" +
+    "engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,BRD 2ストローク単気筒（試作データ）\n" +
+    "cylinder,engine,シリンダー,,,,\n" +
+    "piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）\n" +
+    "ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング\n" +
+    "pin,piston,ピストンピン,1,,#part-pin,\n" +
+    "circlip,piston,サークリップ,2,,#part-circlip,\n" +
+    "gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,\n" +
+    "head,engine,ヘッド,3,,#part-head,\n" +
+    "crank,engine,クランク,,demo-img/crank.jpg,#part-crank,\n" +
+    "conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,\n" +
+    "bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,\n" +
+    "case,engine,ケース,4,,#part-case,\n";
+  var BIKE_CSV = null; // filled from the same text as sample-bicycle.csv below
+  BIKE_CSV = "id,parent,name,value,img,href,note\n" +
+    "bike,,自転車,,,,\nframe,bike,車体,,,,\nfrm,frame,フレーム,1,,,\nfork,frame,フロントフォーク,1,,,\n" +
+    "drive,bike,駆動系,,,,\ncrank,drive,クランクセット,1,,,\nchain,drive,チェーン,1,,,\ngear,drive,変速機,1,,,\npedal,drive,ペダル,2,,,\n" +
+    "wheel,bike,車輪,,,,\nwf,wheel,前輪,,,,\nrim_f,wf,リム,1,,,\ntire_f,wf,タイヤ,1,,,\nspoke_f,wf,スポーク,28,,,\nhub_f,wf,ハブ,1,,,\n" +
+    "wr,wheel,後輪,,,,\nrim_r,wr,リム,1,,,\ntire_r,wr,タイヤ,1,,,\nspoke_r,wr,スポーク,28,,,\nhub_r,wr,ハブ,1,,,\n" +
+    "brake,bike,ブレーキ,,,,\nlever,brake,ブレーキレバー,2,,,\ncaliper,brake,キャリパー,2,,,\npad,brake,ブレーキパッド,4,,,\n" +
+    "cockpit,bike,ハンドルまわり,,,,\nbar,cockpit,ハンドルバー,1,,,\nstem,cockpit,ステム,1,,,\ngrip,cockpit,グリップ,2,,,\n" +
+    "seat,bike,座席,,,,\nsaddle,seat,サドル,1,,,\npost,seat,シートポスト,1,,,\n";
+  var DATA = {
+    engine: { csv: ENGINE_CSV, file: "sample-bom" },
+    bike: { csv: BIKE_CSV, file: "sample-bicycle" }
+  };
+  var current = "engine", handle = null;
+  function show(key) {
+    current = key;
+    document.getElementById("ds-engine").setAttribute("aria-pressed", key === "engine" ? "true" : "false");
+    document.getElementById("ds-bike").setAttribute("aria-pressed", key === "bike" ? "true" : "false");
+    if (handle) handle.destroy();
+    handle = holon.mount(document.getElementById("stage"), holon.fromCSV(DATA[key].csv),
+      { strings: holon.jaStrings, marks: {}, hash: false });
+  }
+  function download(name, text, type) {
+    var blob = new Blob(["\uFEFF" + text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  }
+  document.getElementById("ds-engine").addEventListener("click", function () { show("engine"); });
+  document.getElementById("ds-bike").addEventListener("click", function () { show("bike"); });
+  document.getElementById("dl-csv").addEventListener("click", function () {
+    download(DATA[current].file + ".csv", DATA[current].csv, "text/csv");
+  });
+  document.getElementById("dl-json").addEventListener("click", function () {
+    var tree = holon.fromCSV(DATA[current].csv);
+    download(DATA[current].file + ".json", JSON.stringify(tree, null, 2), "application/json");
+  });
+  show("engine");
+</script>
+</body>
+</html>

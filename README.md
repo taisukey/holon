@@ -97,7 +97,9 @@ extra CSV columns (`img,href,note` after `value`). With them:
   when `href` is set.
 
 `demo-photo.html` shows this with `sample-bom.csv` and photos from
-Wikimedia Commons (credits in `demo-img/CREDITS.md`).
+Wikimedia Commons (credits in `demo-img/CREDITS.md`). `playground.html`
+switches between the engine BOM and a bicycle sample, and downloads
+the current dataset as CSV or JSON.
 
 ## API
 
