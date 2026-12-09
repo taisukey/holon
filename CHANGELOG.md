@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.6.1 — 2026-12-09
+
+Pre-release review fixes (Claude Sonnet on the README and release
+surface, DeepSeek on the code; every item reproduced before fixing):
+
+- Quick view accessibility: thumbnails are now buttons (keyboard
+  and assistive technology can open them), the quick view is a
+  dialog (role, aria-modal, focus in on open, Escape closes, focus
+  returns to the thumbnail), and the selected part's note and page
+  link also appear in the detail panel — nothing is mouse-only.
+- A child whose id is "1" no longer opens the selected part's quick
+  view (the headline thumbnail used "1" as a sentinel).
+- A row whose parent is itself now throws "holon: parent cycle"
+  instead of silently becoming a root.
+- Leaf values that are negative or not a number now throw
+  "holon: bad value" instead of being silently read as 0 — the
+  "no silent data loss" non-feature, made true.
+- An `href` with a scheme other than http/https (e.g. `javascript:`)
+  is ignored, in the panel and the quick view alike.
+- A photo that fails to load is hidden instead of shown broken
+  (centre image, thumbnails and quick view).
+- README: install section, screenshot, full options table, the CSV
+  format stated exactly, measured table re-taken with 0.6.1
+  (including arc counts), logo production notes moved to
+  `logo-proto/README.md`, sample-photo license line added.
+
+The fixes grow the core file to 11.4 KB gzipped.
+
 ## 0.6.0 — 2026-12-07
 
 Photos, as a data feature. A node may carry `img`, `href` and

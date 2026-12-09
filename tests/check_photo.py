@@ -27,7 +27,7 @@ with sync_playwright() as p:
     centre_img = pg.locator("svg .hl-centre image").count()
     print("centre image:", centre_img)
     assert centre_img == 1
-    pg.locator(".hl-detail img[data-quick]").first.click()
+    pg.locator(".hl-detail [data-quick-self]").first.click()
     pg.wait_for_timeout(300)
     assert pg.locator(".hl-quick").is_visible()
     title = pg.locator(".hl-qcard h4").inner_text()

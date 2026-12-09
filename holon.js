@@ -30,6 +30,7 @@
     decisionList: "Decision list",
     openPage: "Open part page",
     closeBtn: "Close",
+    quickView: "Quick view",
     markNone: "no mark",
     exportCSV: "Export CSV",
     exportJSON: "Export JSON",
@@ -53,7 +54,9 @@
       ".hl-centre{cursor:pointer}",
       ".hl-centre text{fill:#f7f7f8;text-anchor:middle;pointer-events:none}",
       ".hl-sr{position:absolute;width:1px;height:1px;overflow:hidden}",
-      ".hl-thumb{width:28px;height:28px;border-radius:7px;vertical-align:-9px;margin-right:7px;cursor:pointer;border:1px solid var(--hl-border,#15151622);object-fit:cover}",
+      ".hl-thumb{width:28px;height:28px;border-radius:7px;vertical-align:-9px;margin-right:7px;border:1px solid var(--hl-border,#15151622);object-fit:cover}",
+      ".hl-thumbbtn{padding:0;border:0;background:none;cursor:pointer;font:inherit}",
+      ".hl-note{margin:2px 0 0;color:var(--hl-muted,#55555c)}",
       ".hl-quick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f7f7f8cc;z-index:5}",
       ".hl-qcard{background:#fff;border:1px solid var(--hl-border,#15151633);border-radius:14px;padding:16px;width:280px;box-shadow:0 10px 32px #15151630}",
       ".hl-qcard img{width:100%;height:180px;object-fit:contain;border:1px solid var(--hl-border,#15151633);border-radius:9px;background:#f7f7f8;padding:8px;box-sizing:border-box}",
@@ -92,6 +95,19 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function leafValue(v) {
+    if (v === undefined || v === null || v === "") return 0;
+    var num = +v;
+    if (!isFinite(num) || num < 0) throw new Error("holon: bad value");
+    return num;
+  }
+  function safeHref(h) {
+    if (!h) return null;
+    var t = String(h).replace(/^\s+/, "");
+    if (/^(https?:)?\/\//i.test(t)) return t;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null;
+    return t;
+  }
 
   function mount(el, data, opts) {
     opts = opts || {};
@@ -125,7 +141,7 @@
       node._parent = parent;
       byId[node._id] = node; parentOf[node._id] = parent;
       var kids = node.children || [], total = 0, i;
-      if (!kids.length) { var lv = +node.value; node._total = isFinite(lv) && lv > 0 ? lv : 0; }
+      if (!kids.length) { node._total = leafValue(node.value); }
       else {
         for (i = 0; i < kids.length; i++) { index(kids[i], node, path + "." + i); total += kids[i]._total; }
         node._total = total;
@@ -166,21 +182,36 @@
     liveEl.className = "hl-sr"; liveEl.setAttribute("aria-live", "polite");
     el.appendChild(bar); el.appendChild(stage); el.appendChild(detail); el.appendChild(liveEl);
     var quickEl = mkEl("div"); quickEl.className = "hl-quick"; quickEl.style.display = "none";
+    quickEl.setAttribute("role", "dialog"); quickEl.setAttribute("aria-modal", "true");
     el.appendChild(quickEl);
-    function openQuick(node) {
+    var quickOpener = null;
+    function closeQuick() {
+      quickEl.style.display = "none";
+      if (quickOpener && quickOpener.focus) quickOpener.focus();
+      quickOpener = null;
+    }
+    function openQuick(node, opener) {
       if (!node) return;
+      quickOpener = opener || null;
+      var href = safeHref(node.href);
+      quickEl.setAttribute("aria-label", node._label);
       quickEl.innerHTML = "<div class='hl-qcard'>" +
         (node.img ? "<img src='" + esc(node.img) + "' alt='" + esc(node._label) + "'>" : "") +
         "<h4>" + esc(node._label) + "</h4>" +
         "<p>" + esc(strings.shareOfRoot.replace("{pct}", fmtPct(rootDenom(node)))) + "</p>" +
         (node.note ? "<p>" + esc(node.note) + "</p>" : "") +
         "<div class='hl-qrow'>" +
-        (node.href ? "<a class='hl-qbtn' href='" + esc(node.href) + "' target='_blank' rel='noopener'>" + esc(strings.openPage) + "</a>" : "") +
+        (href ? "<a class='hl-qbtn' href='" + esc(href) + "' target='_blank' rel='noopener'>" + esc(strings.openPage) + "</a>" : "") +
         "<button type='button' class='hl-qclose'>" + esc(strings.closeBtn) + "</button></div></div>";
       quickEl.style.display = "flex";
-      quickEl.querySelector(".hl-qclose").addEventListener("click", function () { quickEl.style.display = "none"; });
+      var qimg = quickEl.querySelector("img");
+      if (qimg) qimg.addEventListener("error", function () { qimg.style.display = "none"; });
+      var qclose = quickEl.querySelector(".hl-qclose");
+      qclose.addEventListener("click", closeQuick);
+      if (qclose.focus) qclose.focus();
     }
-    quickEl.addEventListener("click", function (e) { if (e.target === quickEl) quickEl.style.display = "none"; });
+    quickEl.addEventListener("click", function (e) { if (e.target === quickEl) closeQuick(); });
+    quickEl.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) closeQuick(); });
 
     function pathTo(node) {
       var p = [], cur = node;
@@ -349,6 +380,7 @@
         im.setAttribute("clip-path", "url(#" + clip.getAttribute("id") + ")");
         im.setAttribute("preserveAspectRatio", "xMidYMid slice");
         im.setAttribute("href", focusNode.img);
+        im.addEventListener("error", function () { if (im.parentNode) im.parentNode.removeChild(im); });
         g.appendChild(im);
       }
       if (focusNode._parent) {
@@ -420,7 +452,9 @@
     function renderDetail() {
       var n = selected || focusNode;
       var kids = n.children || [];
-      var html = "<h3>" + (n.img ? "<img class='hl-thumb' data-quick='1' src='" + esc(n.img) + "' alt=''>" : "") + esc(n._label) + "</h3>" +
+      var html = "<h3>" + (n.img ? "<button type='button' class='hl-thumbbtn' data-quick-self='1' aria-label='" + esc(strings.quickView + strings.colon + n._label) + "'><img class='hl-thumb' src='" + esc(n.img) + "' alt=''></button>" : "") + esc(n._label) + "</h3>" +
+        (n.note ? "<p class='hl-note'>" + esc(n.note) + "</p>" : "") +
+        (safeHref(n.href) ? "<p class='hl-note'><a href='" + esc(safeHref(n.href)) + "' target='_blank' rel='noopener'>" + esc(strings.openPage) + "</a></p>" : "") +
         (diffSummary ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + esc(strings.colon) +
           esc(strings.added) + " " + diffSummary.added + esc(strings.midSep) +
           esc(strings.removed) + " " + diffSummary.removed + esc(strings.midSep) +
@@ -444,7 +478,7 @@
               esc(kid._label + " — " + (mm || strings.markNone)) + "' title='" + esc(mm || strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
           }
-          html += "<li><span>" + chip + (kid.img ? "<img class='hl-thumb' data-quick='" + esc(kid._id) + "' src='" + esc(kid.img) + "' alt=''>" : "") + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
+          html += "<li><span>" + chip + (kid.img ? "<button type='button' class='hl-thumbbtn' data-quick='" + esc(kid._id) + "' aria-label='" + esc(strings.quickView + strings.colon + kid._label) + "'><img class='hl-thumb' src='" + esc(kid.img) + "' alt=''></button>" : "") + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
             esc(val) + "</span></li>";
         });
         html += "</ul>";
@@ -480,13 +514,17 @@
       for (var c = 0; c < chips.length; c++) (function (b) {
         b.addEventListener("click", function () { cycleMark(b.getAttribute("data-mark")); });
       })(chips[c]);
-      var ths = detail.querySelectorAll("img[data-quick]");
-      for (var q = 0; q < ths.length; q++) (function (im) {
-        im.addEventListener("click", function () {
-          var id = im.getAttribute("data-quick");
-          openQuick(id === "1" ? n : byId[id]);
+      var ths = detail.querySelectorAll("[data-quick],[data-quick-self]");
+      for (var q = 0; q < ths.length; q++) (function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.getAttribute("data-quick-self")) openQuick(n, btn);
+          else openQuick(byId[btn.getAttribute("data-quick")], btn);
         });
       })(ths[q]);
+      var dimgs = detail.querySelectorAll("img.hl-thumb");
+      for (var di = 0; di < dimgs.length; di++) (function (im) {
+        im.addEventListener("error", function () { im.style.display = "none"; });
+      })(dimgs[di]);
       var exps = detail.querySelectorAll("button[data-exp]");
       for (var x = 0; x < exps.length; x++) (function (b) {
         b.addEventListener("click", function () {
@@ -556,7 +594,7 @@
   }
   function totals(n) {
     var kids = n.children || [], t = 0, i;
-    if (!kids.length) { var v = +n.value; n._total = isFinite(v) && v > 0 ? v : 0; return n._total; }
+    if (!kids.length) { n._total = leafValue(n.value); return n._total; }
     for (i = 0; i < kids.length; i++) t += totals(kids[i]);
     n._total = t;
     return t;
@@ -653,7 +691,8 @@
     for (i = 0; i < order.length; i++) {
       r = order[i]; n = byId[String(r.id)];
       var p = (r.parent == null || r.parent === "") ? null : byId[String(r.parent)];
-      if (p && p !== n) p.children.push(n); else roots.push(n);
+      if (p === n) throw new Error("holon: parent cycle");
+      if (p) p.children.push(n); else roots.push(n);
     }
     var seen = 0;
     (function count(node) { seen++; (node.children || []).forEach(count); })( { children: roots } );
@@ -720,7 +759,7 @@
     return fromRows(out);
   }
 
-  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.0" };
+  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.1" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

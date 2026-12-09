@@ -22,6 +22,7 @@
     markNone: "印なし",
     openPage: "部品ページを開く",
     closeBtn: "閉じる",
+    quickView: "すぐ見る",
     exportCSV: "CSVで書き出し",
     exportJSON: "JSONで書き出し",
     colon: "：", parenOpen: "（", parenClose: "）", sep: " ／ ", midSep: " ・ "

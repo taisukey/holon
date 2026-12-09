@@ -1,0 +1,23 @@
+{
+  "name": "@taisukey/holon",
+  "version": "0.6.1",
+  "description": "A tree explorer where any part becomes the whole — one file, 11.4 KB gzipped, takes a CSV table as-is. Zero dependencies.",
+  "main": "holon.js",
+  "unpkg": "holon.js",
+  "jsdelivr": "holon.js",
+  "files": [
+    "holon.js",
+    "holon.ja.js",
+    "README.md",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Taisuke Yanase",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taisukey/holon.git"
+  },
+  "homepage": "https://github.com/taisukey/holon",
+  "keywords": ["sunburst", "bom", "parts", "tree", "visualization", "diff"]
+}

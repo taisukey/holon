@@ -1,7 +1,7 @@
 # Accessibility
 
 What holon does — and does not — do about accessibility, stated
-plainly so nobody has to guess. This document describes holon 0.5.2.
+plainly so nobody has to guess. This document describes holon 0.6.1.
 If you find a gap that is not listed here, please open an issue.
 
 ## What works
@@ -41,6 +41,20 @@ If you find a gap that is not listed here, please open an issue.
 - **Colour is a sign, not the only channel.** Branch colours mark
   which top-level branch a part belongs to; every part also carries
   a text label and a numeric share in the panel.
+- **Marks are buttons with names.** In mark mode, each part's chip
+  is a real button whose accessible name is the part's name plus its
+  mark state (or "no mark"); cycling it returns focus to the chip.
+- **The quick view is a dialog.** Thumbnails in the panel are real
+  buttons named "Quick view: <part>". The quick view carries
+  `role="dialog"` and `aria-modal`, opens with focus on its Close
+  button, closes with Escape or the backdrop, and returns focus to
+  the thumbnail that opened it. The selected part's note and page
+  link are also plain content in the panel, so nothing in the quick
+  view is mouse-only.
+- **Photos fail quietly.** A photo that cannot be loaded is hidden;
+  thumbnails are decorative (`alt=""`) because the part's name is
+  the adjacent button text, and the quick view's photo carries the
+  part's name as its alt text.
 
 ## Known gaps
 
@@ -61,5 +75,5 @@ If you find a gap that is not listed here, please open an issue.
 
 ## The demo page
 
-`demo.html` follows the same approach: native buttons, real text,
-and no tracking.
+`demo.html` and `demo-photo.html` follow the same approach: native
+buttons, real text, and no tracking.
