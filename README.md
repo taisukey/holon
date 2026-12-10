@@ -282,6 +282,16 @@ part in a diff, and the flag mark. The production set (primary,
 mono, reversed, app icon, favicon, wordmark) lives in
 `logo-proto/`, with its notes in `logo-proto/README.md`.
 
+## The family
+
+One grammar, a renderer for each role:
+
+- [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
+- [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D, to look at
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
+- [ohgi](https://github.com/taisukey/ohgi) — sunburst / icicle views of the same trees
+- holon — tree exploration where every part can become the whole (this repo)
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Contributions are welcome — see

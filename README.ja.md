@@ -201,6 +201,16 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 
 マークは、サンバーストの中心に小さな完全なサンバースト（全体になった部分）を座らせた形で、朱（#e8481f）で印します。ライブラリの中で朱は符号で、使うのは3か所だけです。フォーカスした部品の写真のリング、差分で追加された部品の輪郭、要確認の印です。制作一式（正本、単色、反転、アプリアイコン、ファビコン、ワードマーク）は `logo-proto/` にあり、制作メモは `logo-proto/README.md` に置いています。
 
+## 一家
+
+文法は1つ、役割ごとに描く口を分けます。
+
+- [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
+- [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
+- [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
+- holon — どの部分も全体になれる木の探索 （この repo）
+
 ## ライセンス
 
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
