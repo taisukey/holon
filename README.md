@@ -8,6 +8,8 @@ A tiny sunburst where every part can become the whole — for reviewing
 a bill of materials (BOM), or any tree of parts, and drilling into
 what it is made of.
 
+**Bill of materials visualization, dependency-free and in a single file** — a sunburst library for exploring a BOM: click any part to make it the whole.
+
 Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
