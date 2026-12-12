@@ -8,6 +8,11 @@ A tiny sunburst where every part can become the whole — for reviewing
 a bill of materials (BOM), or any tree of parts, and drilling into
 what it is made of.
 
+**holon's seat in the family: drill in.** It answers "what is this
+part made of, measured against itself?" by re-centering on the part
+you click. For the whole composition in one static picture, that is
+[ohgi](https://github.com/taisukey/ohgi)'s seat.
+
 **Bill of materials visualization, dependency-free and in a single file** — a sunburst library for exploring a BOM: click any part to make it the whole.
 
 Pass it one tree. Click a part, and that part moves to the centre and
