@@ -759,7 +759,41 @@
     return fromRows(out);
   }
 
-  var api = { mount: mount, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.1" };
+  // keifu grammar in, tree out: data { nodes, edges } exactly as
+  // keifu / keifu-tui / keifu-mcp speak it. Same steel. A shared
+  // child appears once per parent; leaf value = qty path product.
+  function fromKeifu(data) {
+    if (!data || !data.nodes || !data.edges) throw new Error("holon.fromKeifu: needs { nodes, edges }");
+    var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null);
+    data.nodes.forEach(function (n) {
+      info[n.id] = { id: n.id, name: n.label || n.name || String(n.id),
+                     img: n.img, href: n.href, note: (n.meta && n.meta.note) || n.note };
+    });
+    data.edges.forEach(function (e) {
+      if (!info[e.from] || !info[e.to]) return;
+      (childrenOf[e.from] = childrenOf[e.from] || []).push({ id: e.to, qty: e.qty != null ? e.qty : 1 });
+      hasParent[e.to] = true;
+    });
+    function build(id, acc, path) {
+      if (path[id]) throw new Error("holon.fromKeifu: cycle detected at \"" + id + "\"");
+      path[id] = true;
+      var base = info[id], node = { id: base.id, name: base.name }, ch = childrenOf[id] || [];
+      if (base.img) node.img = base.img;
+      if (base.href) node.href = base.href;
+      if (base.note) node.note = base.note;
+      if (!ch.length) node.value = acc;
+      else node.children = ch.map(function (c) { return build(c.id, acc * c.qty, path); });
+      delete path[id];
+      return node;
+    }
+    var roots = Object.keys(info).filter(function (id) { return !hasParent[id]; });
+    if (!roots.length) throw new Error("holon.fromKeifu: no root node (cycle?)");
+    if (roots.length === 1) return build(roots[0], 1, Object.create(null));
+    return { id: "__root__", name: "root",
+             children: roots.map(function (id) { return build(id, 1, Object.create(null)); }) };
+  }
+
+  var api = { mount: mount, fromKeifu: fromKeifu, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.1" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

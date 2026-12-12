@@ -113,6 +113,8 @@ holon is only this one chart, and it brings the work around it:
 BOM-shaped import, revision diff, marks and a decision list, in one
 file with zero dependencies.
 
+It also speaks the keifu grammar directly: `Holon.fromKeifu(data)` takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp speak it.
+
 ## Importing data
 
 Real data rarely arrives as a nested tree, so holon builds the tree
