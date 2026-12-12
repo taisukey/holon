@@ -107,8 +107,8 @@ function BomView({ tree }) {
 }
 ```
 
-Charting libraries such as d3's zoomable sunburst or ECharts render
-a sunburst as one chart type among many, from data you prepare.
+All-in-one charting libraries render a sunburst as one chart type
+among many, from data you prepare.
 holon is only this one chart, and it brings the work around it:
 BOM-shaped import, revision diff, marks and a decision list, in one
 file with zero dependencies.
