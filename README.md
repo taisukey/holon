@@ -13,8 +13,6 @@ part made of, measured against itself?" by re-centering on the part
 you click. For the whole composition in one static picture, that is
 [ohgi](https://github.com/taisukey/ohgi)'s seat.
 
-**Bill of materials visualization, dependency-free and in a single file** — a sunburst library for exploring a BOM: click any part to make it the whole.
-
 Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
@@ -140,24 +138,7 @@ CSV text with the same columns:
 holon.mount(el, holon.fromCSV(csvText));
 ```
 
-The CSV format, exactly:
-
-- Columns are `id, parent, name, value, img, href, note`. A header
-  row is optional: the first row counts as a header when at least
-  two of its cells match a known column name. Header names are
-  matched loosely (case, spaces, `_` and `-` ignored), and each
-  column accepts aliases — id: `id`/`code`; parent:
-  `parent`/`parent_id`; name: `name`/`label`/`title`; value:
-  `value`/`qty`/`quantity`/`count`/`weight`; img:
-  `img`/`image`/`photo`/`picture`; href: `href`/`url`/`link`; note:
-  `note`/`notes`/`memo`. Without a header, columns are positional
-  in the order above.
-- A UTF-8 byte order mark is stripped; quoted cells and CRLF are
-  handled; blank lines are skipped.
-- What cannot be used is reported, not dropped: a duplicate id, a
-  parent cycle (including a row that is its own parent), a header
-  with no id column, and a leaf value that is negative or not a
-  number all throw an error.
+The exact CSV format — columns, aliases, errors — is in [docs/csv-format.md](docs/csv-format.md).
 
 ## Photos
 
@@ -246,22 +227,7 @@ To stay small and focused, holon will not add:
 
 ## Measured, not promised
 
-Measured 2026-12-09 with holon 0.6.1, in headless Chromium 156 on
-the maintainer's Linux machine, median of 3 runs
-(`tests/bench3.py`):
-
-| Tree | Nodes | Arcs drawn at the root | Mount | Focus |
-|---|---|---|---|---|
-| Catalogue 32 × 32 | 1,025 | 32 | 15.8 ms | 1.7 ms |
-| Catalogue 100 × 100 | 10,101 | 100 | 19.9 ms | 2.4 ms |
-| Fan 10 × 10 × 10 × 10 | 11,111 | 1,110 | 29.9 ms | 14.4 ms |
-| Balanced 8⁵ | 37,449 | 584 | 57.8 ms | 8.4 ms |
-
-Every descendant of the current whole is laid out, but at most five
-rings are drawn around it, and arcs thinner than a pixel are not
-drawn — they stay in the detail panel's list, and focusing brings
-them back. That is why the wide catalogues draw few arcs: their
-leaves are sub-pixel at the root, and the panel carries them.
+A 10,101-node catalogue mounts in about 20 ms; focus moves in a few ms. The full table and method are in [docs/measured.md](docs/measured.md).
 
 ## Tests
 
@@ -277,19 +243,7 @@ python3 tests/check_demo.py        # and the other tests/check_*.py
 
 ## Logo
 
-<p>
-<img src="logo-proto/A3_primary.svg" width="120" alt="holon mark">
-<img src="logo-proto/D3_appicon.svg" width="120" alt="holon app icon">
-<img src="logo-proto/E3_wordmark.svg" width="260" alt="holon wordmark">
-</p>
-
-The mark: a sunburst whose centre holds a complete small sunburst —
-the part that became the whole — in the accent colour (#e8481f).
-In the library the accent is a sign, reserved for three things: the
-ring around a focused part's photo, the outline of a newly added
-part in a diff, and the flag mark. The production set (primary,
-mono, reversed, app icon, favicon, wordmark) lives in
-`logo-proto/`, with its notes in `logo-proto/README.md`.
+The mark and its rules are in [docs/logo.md](docs/logo.md).
 
 ## The family
 
