@@ -216,6 +216,10 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - holon — どの部分も全体になれる木の探索 （この repo）
 
+何でも描ける汎用チャートライブラリではなく、職人の道具箱です。
+道具ごとに仕事が決まっていて、鋼（文法）は同じで、刃を1本足しても
+他の刃は重くなりません。
+
 ## ライセンス
 
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
