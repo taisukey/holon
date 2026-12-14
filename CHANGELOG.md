@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.3 — 2026-12-15
 
 - DS review 5 fixes: rows without an id throw instead of being
   silently dropped; `href` values have ASCII control characters
