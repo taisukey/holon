@@ -37,7 +37,7 @@ centre to step back out.
 > once a part and a whole. The chart opens out like a suehiro — a
 > folding fan, wide at the tip.
 
-<p align="center"><img src="screenshot.png" width="640" alt="holon showing an engine BOM; the piston is focused and its photo fills the centre"></p>
+<p align="center"><img src="screenshot.en.png" width="640" alt="holon showing an engine BOM; the piston is focused and its photo fills the centre"></p>
 
 ## Install
 
