@@ -110,3 +110,9 @@ assert.strictEqual(holon.fromRows([
   { id: "__root__", name: "Real", value: 1 },
   { id: "x", name: "X", value: 2 }
 ]).id, "__root_2__");
+
+// Muse 10-loop inspection
+assert.throws(() => holon.fromCSV("id,parent,name,value\na,,A,1,EXTRA"), /extra cells/);
+assert.throws(() => holon.fromCSV("id,id,name,value\na,b,A,1"), /duplicate CSV column/);
+assert.throws(() => holon.diffTrees(null, { name: "R", value: 1 }), /needs a tree/);
+assert.throws(() => holon.decisionList(null, {}), /needs a tree/);

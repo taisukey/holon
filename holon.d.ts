@@ -68,6 +68,9 @@ export interface HolonStrings {
   closeBtn: string;
   quickView: string;
   markNone: string;
+  markFlag: string;
+  markDecided: string;
+  markRejected: string;
   exportCSV: string;
   exportJSON: string;
   colon: string;
@@ -91,12 +94,12 @@ export interface HolonOptions {
 }
 
 export interface HolonHandle {
-  focus(idOrPath: HolonRef): void;
-  up(): void;
-  reset(): void;
-  select(idOrPath: HolonRef): void;
+  focus(idOrPath: HolonRef): HolonHandle;
+  up(): HolonHandle;
+  reset(): HolonHandle;
+  select(idOrPath: HolonRef): HolonHandle;
   getFocus(): HolonNode;
-  setData(data: HolonNode): void;
+  setData(data: HolonNode): HolonHandle;
   exportSVG(): string;
   destroy(): void;
 }

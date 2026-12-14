@@ -19,7 +19,7 @@
     changed: "変更",
     before: "前",
     decisionList: "決定リスト",
-    markNone: "印なし",
+    markNone: "印なし", markFlag: "要確認", markDecided: "決定", markRejected: "却下",
     openPage: "部品ページを開く",
     closeBtn: "閉じる",
     quickView: "すぐ見る",

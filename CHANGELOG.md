@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Muse 10-loop inspection fixes: CSV rows with extra cells and
+  duplicate mapped header columns throw instead of being silently
+  dropped; `diffTrees`/`decisionList` reject a missing tree by
+  name; a destroyed handle no longer resurrects the chart; mark
+  chip labels are localised; `holon.d.ts` handle methods return
+  the handle for chaining, as the implementation does.
+
 ## 0.7.3 — 2026-12-15
 
 - DS review 5 fixes: rows without an id throw instead of being

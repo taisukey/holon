@@ -11,6 +11,7 @@
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function glyphOf(m) { return (m === "flag" || m === "decided" || m === "rejected") ? MARK_GLYPH[m] : null; } // no inherited keys
   var MARK_ORDER = [null, "flag", "decided", "rejected"];
+  var MARK_STRING = { flag: "markFlag", decided: "markDecided", rejected: "markRejected" };
   var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
                          "#7a6a9a", "#4f7d74", "#9a5a3c", "#5c6b8a"];
   var DEFAULT_STRINGS = {
@@ -31,7 +32,7 @@
     openPage: "Open part page",
     closeBtn: "Close",
     quickView: "Quick view",
-    markNone: "no mark",
+    markNone: "no mark", markFlag: "flag", markDecided: "decided", markRejected: "rejected",
     exportCSV: "Export CSV",
     exportJSON: "Export JSON",
     colon: ": ", parenOpen: " (", parenClose: ")", sep: " / ", midSep: ", "
@@ -503,7 +504,7 @@
           if (markMode) {
             var kk = keyOfNode(kid), mm = glyphOf(marksState[kk]) ? marksState[kk] : null;
             chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "' aria-label='" +
-              esc(kid._label + " — " + (mm || strings.markNone)) + "' title='" + esc(mm || strings.markNone) + "'" +
+              esc(kid._label + " — " + (mm ? strings[MARK_STRING[mm]] : strings.markNone)) + "' title='" + esc(mm ? strings[MARK_STRING[mm]] : strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
           }
           html += "<li><span>" + chip + (kid.img ? "<button type='button' class='hl-thumbbtn' data-quick='1' aria-label='" + esc(strings.quickView + strings.colon + kid._label) + "'><img class='hl-thumb' src='" + esc(kid.img) + "' alt=''></button>" : "") + "<button type='button' data-focus='1'>" + esc(kid._label) + "</button></span><span>" +
@@ -577,21 +578,24 @@
       if (opts.onSelect) opts.onSelect(n._id, n);
     }
 
+    var destroyed = false;
     var api = {
-      focus: function (ref) {
+      focus: function (ref) { if (destroyed) return api;
         var n = resolveRef(ref); if (n) setFocus(n, true);
         return api;
       },
-      up: function () { if (focusNode._parent) setFocus(focusNode._parent, true); return api; },
-      reset: function () { setFocus(root, true); return api; },
-      select: function (ref) { var n = resolveRef(ref); if (n) { selected = n; renderDetail(); if (opts.onSelect) opts.onSelect(n._id, n); } return api; },
+      up: function () { if (!destroyed && focusNode._parent) setFocus(focusNode._parent, true); return api; },
+      reset: function () { if (!destroyed) setFocus(root, true); return api; },
+      select: function (ref) { if (destroyed) return api; var n = resolveRef(ref); if (n) { selected = n; renderDetail(); if (opts.onSelect) opts.onSelect(n._id, n); } return api; },
       getFocus: function () { return focusNode; },
-      setData: function (d) { setData(d); return api; },
+      setData: function (d) { if (!destroyed) setData(d); return api; },
       exportSVG: function () {
+        if (destroyed) return "";
         var svg = stage.querySelector("svg");
         return svg ? new XMLSerializer().serializeToString(svg) : "";
       },
       destroy: function () {
+        destroyed = true;
         if (typeof window !== "undefined") window.removeEventListener("hashchange", onHashChange);
         el.innerHTML = ""; el.className = el.className.replace(/\bhl\b/, "");
       }
@@ -608,6 +612,7 @@
 
   // ---- diff (M1) ----
   function cloneTree(n, depth) {
+    if (!n || typeof n !== "object") throw new Error("holon: needs a tree");
     if ((depth || 0) > 2000) throw new Error("holon: too deep");
     var c = {}, k;
     for (k in n) {
@@ -783,6 +788,12 @@
       if (hits >= 2) {
         head = cells; start = 1;
         if (head.indexOf("id") < 0 && head.indexOf("code") < 0) throw new Error("holon: CSV header lacks id");
+        var seenHead = Object.create(null);
+        head.forEach(function (c) {
+          if (CSV_ALIASES.indexOf(c) < 0) return;
+          if (seenHead[c]) throw new Error("holon: duplicate CSV column \"" + c + "\"");
+          seenHead[c] = true;
+        });
       }
     }
     function col(r, names, dflt) {
@@ -793,6 +804,9 @@
     function trimmed(v) { return v == null ? v : String(v).trim(); }
     for (i = start; i < grid.length; i++) {
       r = grid[i];
+      var limit = head ? head.length : 7;
+      if (r.length > limit && r.slice(limit).join("").trim() !== "")
+        throw new Error("holon: CSV row has extra cells");
       out.push({
         id: trimmed(col(r, ["id", "code"], 0)),
         parent: trimmed(col(r, ["parent", "parentid"], 1)),

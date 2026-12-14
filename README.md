@@ -22,7 +22,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 13.0 KB gzipped** (`holon.js`, 45.6 KB raw; zlib,
+- **One file, 13.2 KB gzipped** (`holon.js`, 46.5 KB raw; zlib,
   KB = 1,024 bytes) — plain script tag, no build step, no framework.
   An optional second file, `holon.ja.js`, adds Japanese UI strings.
 - **Runs on old browsers** — ES5 syntax throughout, no transpiling.
