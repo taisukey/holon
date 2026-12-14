@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>holon — 写真つき BOM デモ（CSV から）</title>
+<link rel="icon" href="logo-proto/F3_favicon.svg" type="image/svg+xml">
 <style>
   body { margin: 0; padding: 32px 16px; background: #f7f7f8; color: #151516; font-family: system-ui, sans-serif; }
   main { max-width: 640px; margin: 0 auto; }
@@ -15,12 +16,13 @@
 <body>
 <main>
   <h1>holon — 写真つき BOM（CSV から読み込み）</h1>
+  <p class="lead"><a href="demo-photo.en.html">English</a> · <a href="demo-photo.html">日本語</a></p>
   <p class="lead">下の CSV（<a href="sample-bom.csv">sample-bom.csv</a>）をそのまま読み込んだデモです。
   CSV の <code>img</code> 列に写真ファイル名、<code>href</code> 列に部品ページ、<code>note</code> 列にメモを書くと、
   中心の写真・一覧のサムネイル・「すぐ見る」（拡大写真＋部品ページのボタン）になります。
-  写真は Wikimedia Commons の CC／パブリックドメイン素材です（出典は demo-img/CREDITS.md）。</p>
+  写真の出典は demo-img/CREDITS.md にまとめています。</p>
   <p class="lead">サンプルデータ：<a href="sample-bom.csv" download>sample-bom.csv</a>／<a href="sample-bom.json" download>sample-bom.json</a>（切り替えとダウンロードは <a href="playground.html">Playground</a> にもあります）</p>
-  <p class="lead" style="font-size:12px">写真（Wikimedia Commons）：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）。詳細は demo-img/CREDITS.md を参照してください。</p>
+  <p class="lead" style="font-size:12px">写真：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）。詳細は demo-img/CREDITS.md を参照してください。</p>
   <div id="stage"></div>
   <h2 style="font-size:15px;margin-top:28px">読み込んだ CSV</h2>
   <pre id="csv"></pre>

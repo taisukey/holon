@@ -1,0 +1,85 @@
+{
+  "id": "engine",
+  "name": "Engine ASSY",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "Cylinder",
+      "children": [
+        {
+          "id": "piston",
+          "name": "Piston φ52",
+          "children": [
+            {
+              "id": "ring",
+              "name": "Ring set",
+              "value": 1,
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "For φ52, single ring"
+            },
+            {
+              "id": "pin",
+              "name": "Piston pin",
+              "value": 1,
+              "href": "#part-pin"
+            },
+            {
+              "id": "circlip",
+              "name": "Circlip",
+              "value": 2,
+              "href": "#part-circlip"
+            }
+          ],
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "Single ring, KT compatible (provisional)"
+        },
+        {
+          "id": "gasket",
+          "name": "Gasket",
+          "value": 1,
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Head",
+      "value": 3,
+      "href": "#part-head"
+    },
+    {
+      "id": "crank",
+      "name": "Crankshaft",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "Connecting rod",
+          "value": 1,
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod"
+        },
+        {
+          "id": "bearing",
+          "name": "Bearing",
+          "value": 2,
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing"
+        }
+      ],
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank"
+    },
+    {
+      "id": "case",
+      "name": "Case",
+      "value": 4,
+      "href": "#part-case"
+    }
+  ],
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "Two-stroke single-cylinder (prototype data)"
+}

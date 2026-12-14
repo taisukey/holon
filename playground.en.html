@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>holon — Playground</title>
+<link rel="icon" href="logo-proto/F3_favicon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; padding: 32px 16px; background: #f7f7f8; color: #151516; font-family: system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.lead { color: #55555c; font-size: 13.5px; line-height: 1.7; margin: 0 0 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .row button { font: inherit; font-size: 13px; padding: 6px 14px; border: 1px solid #15151633; border-radius: 99px; background: transparent; color: inherit; cursor: pointer; }
+  .row button[aria-pressed="true"] { background: #151516; color: #f7f7f8; }
+  .row .sp { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>holon — Playground</h1>
+  <p class="lead"><a href="playground.en.html">English</a> · <a href="playground.html">日本語</a></p>
+  <p class="lead">Switch between the sample datasets and try them. The dataset on screen downloads as CSV (with the photo columns) or JSON — a starting point you can replace with your own BOM.</p>
+  <div class="row" role="group" aria-label="Dataset">
+    <button type="button" id="ds-engine" aria-pressed="true">Engine BOM (with photos)</button>
+    <button type="button" id="ds-bike" aria-pressed="false">Bicycle</button>
+    <span class="sp"></span>
+    <button type="button" id="dl-csv">Download CSV</button>
+    <button type="button" id="dl-json">Download JSON</button>
+  </div>
+  <div id="stage"></div>
+</main>
+<script src="./holon.js"></script>
+<script>
+  var ENGINE_CSV = "id,parent,name,value,img,href,note\n" +
+    "engine,,Engine ASSY,,demo-img/engine.jpg,#part-engine,Two-stroke single-cylinder (prototype data)\n" +
+    "cylinder,engine,Cylinder,,,,\n" +
+    "piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,\"Single ring, KT compatible (provisional)\"\n" +
+    "ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,\"For φ52, single ring\"\n" +
+    "pin,piston,Piston pin,1,,#part-pin,\n" +
+    "circlip,piston,Circlip,2,,#part-circlip,\n" +
+    "gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,\n" +
+    "head,engine,Head,3,,#part-head,\n" +
+    "crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,\n" +
+    "conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,\n" +
+    "bearing,crank,Bearing,2,demo-img/bearing.jpg,#part-bearing,\n" +
+    "case,engine,Case,4,,#part-case,\n";
+  var BIKE_CSV = null; // filled from the same text as sample-bicycle.csv below
+  BIKE_CSV = "id,parent,name,value,img,href,note\n" +
+    "bike,,Bicycle,,,,\n" +
+    "frame,bike,Frame,,,,\n" +
+    "frm,frame,Frame,1,,,\n" +
+    "fork,frame,Front fork,1,,,\n" +
+    "drive,bike,Drivetrain,,,,\n" +
+    "crank,drive,Crankset,1,,,\n" +
+    "chain,drive,Chain,1,,,\n" +
+    "gear,drive,Derailleur,1,,,\n" +
+    "pedal,drive,Pedals,2,,,\n" +
+    "wheel,bike,Wheels,,,,\n" +
+    "wf,wheel,Front wheel,,,,\n" +
+    "rim_f,wf,Rim,1,,,\n" +
+    "tire_f,wf,Tire,1,,,\n" +
+    "spoke_f,wf,Spokes,28,,,\n" +
+    "hub_f,wf,Hub,1,,,\n" +
+    "wr,wheel,Rear wheel,,,,\n" +
+    "rim_r,wr,Rim,1,,,\n" +
+    "tire_r,wr,Tire,1,,,\n" +
+    "spoke_r,wr,Spokes,28,,,\n" +
+    "hub_r,wr,Hub,1,,,\n" +
+    "brake,bike,Brakes,,,,\n" +
+    "lever,brake,Brake levers,2,,,\n" +
+    "caliper,brake,Calipers,2,,,\n" +
+    "pad,brake,Brake pads,4,,,\n" +
+    "cockpit,bike,Cockpit,,,,\n" +
+    "bar,cockpit,Handlebar,1,,,\n" +
+    "stem,cockpit,Stem,1,,,\n" +
+    "grip,cockpit,Grips,2,,,\n" +
+    "seat,bike,Seat,,,,\n" +
+    "saddle,seat,Saddle,1,,,\n" +
+    "post,seat,Seat post,1,,,\n";
+  var DATA = {
+    engine: { csv: ENGINE_CSV, file: "sample-bom.en" },
+    bike: { csv: BIKE_CSV, file: "sample-bicycle.en" }
+  };
+  var current = "engine", handle = null;
+  function show(key) {
+    current = key;
+    document.getElementById("ds-engine").setAttribute("aria-pressed", key === "engine" ? "true" : "false");
+    document.getElementById("ds-bike").setAttribute("aria-pressed", key === "bike" ? "true" : "false");
+    if (handle) handle.destroy();
+    handle = holon.mount(document.getElementById("stage"), holon.fromCSV(DATA[key].csv),
+      { marks: {}, hash: false });
+  }
+  function download(name, text, type) {
+    var blob = new Blob(["\uFEFF" + text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  }
+  document.getElementById("ds-engine").addEventListener("click", function () { show("engine"); });
+  document.getElementById("ds-bike").addEventListener("click", function () { show("bike"); });
+  document.getElementById("dl-csv").addEventListener("click", function () {
+    download(DATA[current].file + ".csv", DATA[current].csv, "text/csv");
+  });
+  document.getElementById("dl-json").addEventListener("click", function () {
+    var tree = holon.fromCSV(DATA[current].csv);
+    download(DATA[current].file + ".json", JSON.stringify(tree, null, 2), "application/json");
+  });
+  show("engine");
+</script>
+</body>
+</html>

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- English photo demo and Playground (`demo-photo.en.html`,
+  `playground.en.html`, `sample-bom.en.csv` / `.json`); the English
+  README and package homepage now land on English pages. Both demo
+  pairs cross-link, and the demo pages carry the F3 favicon.
+- Photo credit wording corrected: the piston photo is Studio Tico
+  material, not Wikimedia Commons.
+- Handwritten `holon.d.ts` type declarations, included in the npm
+  package files. No runtime change.
+- GitHub Actions runs the five Node checks on push and pull request.
+
 ## 0.7.0 — 2026-12-15
 
 The keifu grammar arrives, and shared parts keep their identity

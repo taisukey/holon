@@ -10,8 +10,8 @@ A tiny sunburst where every part can become the whole — for reviewing
 a bill of materials (BOM), or any tree of parts, and drilling into
 what it is made of.
 
-[Live photo demo](https://taisukey.github.io/holon/demo-photo.html) ·
-[Playground](https://taisukey.github.io/holon/playground.html)
+[Live photo demo](https://taisukey.github.io/holon/demo-photo.en.html) ·
+[Playground](https://taisukey.github.io/holon/playground.en.html)
 
 **holon's seat in the family: drill in.** It answers "what is this
 part made of, measured against itself?" by re-centering on the part
@@ -55,6 +55,7 @@ import holon from "@taisukey/holon";      // ESM (default interop)
 ```
 
 Or copy `holon.js` into your project — it is one file, MIT licensed.
+Handwritten TypeScript declarations ship as `holon.d.ts`.
 
 ## Use
 
@@ -204,10 +205,10 @@ Only `http:`, `https:` and relative links are followed; an `href`
 with any other scheme is ignored. A photo that fails to load is
 hidden rather than shown broken.
 
-The [live photo demo](https://taisukey.github.io/holon/demo-photo.html)
-shows this with `sample-bom.csv` and photos from Wikimedia Commons
+The [live photo demo](https://taisukey.github.io/holon/demo-photo.en.html)
+shows this with `sample-bom.en.csv` and credited photos
 (credits in `demo-img/CREDITS.md`, and on the page itself). The
-[playground](https://taisukey.github.io/holon/playground.html)
+[playground](https://taisukey.github.io/holon/playground.en.html)
 switches between the engine BOM and a bicycle sample, and downloads
 the current dataset as CSV or JSON.
 
@@ -280,8 +281,9 @@ A 10,101-node catalogue mounts in about 20 ms; focus moves in a few ms. The full
 
 ## Tests
 
-The test suite is maintainer-run (Node for the pure functions, and
-Python + Playwright for the browser checks):
+The five Node checks run in GitHub Actions on push and pull
+request. The browser checks are maintainer-run with Python +
+Playwright:
 
 ```
 node tests/check_import.mjs

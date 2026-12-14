@@ -13,8 +13,6 @@
 
 **一家での holon の席は「潜って調べる」です。**「この部品は、それ自身に対して測ると何でできているか」に、押した部分を中心へ据え直して答えます。全体の構成を静止した1枚で見るのは [ohgi](https://github.com/taisukey/ohgi) の席です。
 
-**部品表の可視化**——BOM をサンバーストで探索する、依存ゼロ・単一ファイルのライブラリです。部品を押すと、その部品が全体になります。
-
 ツリーを1つ渡します。部分を押すと、その部分が中心へ来て全体になり直し、割合はすべて「いまの全体」に対して測り直されます。中心を押すと、一段外へ戻ります。
 
 - **ファイル1つ、gzip 12.7 KB**（`holon.js`、44.1 KB。zlib で計測し、KB は 1,024 バイトです）— script タグだけで、ビルドは不要で、フレームワークも要りません。日本語の UI 文言を足す任意の2つ目のファイル `holon.ja.js` があります
@@ -42,7 +40,7 @@ var holon = require("@taisukey/holon");   // CommonJS
 import holon from "@taisukey/holon";      // ESM（デフォルト相互運用）
 ```
 
-`holon.js` を自分のプロジェクトへコピーする形でも使えます。ファイル1つで、ライセンスは MIT です。
+`holon.js` を自分のプロジェクトへコピーする形でも使えます。ファイル1つで、ライセンスは MIT です。手書きの TypeScript 型定義 `holon.d.ts` も同梱しています。
 
 ## 使い方
 
@@ -209,7 +207,7 @@ holon.mount(el, tree);
 
 ## テスト
 
-テスト一式はメンテナが回すものです（純関数は Node、ブラウザ確認は Python + Playwright です）：
+Node の確認5本は、push と pull request のたびに GitHub Actions で回ります。ブラウザ確認はメンテナが Python + Playwright で回します。
 
 ```
 node tests/check_import.mjs

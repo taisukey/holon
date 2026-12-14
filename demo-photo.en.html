@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>holon — photo BOM demo (from CSV)</title>
+<link rel="icon" href="logo-proto/F3_favicon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; padding: 32px 16px; background: #f7f7f8; color: #151516; font-family: system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.lead { color: #55555c; font-size: 13.5px; line-height: 1.7; margin: 0 0 18px; }
+  pre { background: #fff; border: 1px solid #15151622; border-radius: 10px; padding: 12px; font-size: 11.5px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>holon — photo BOM (loaded from CSV)</h1>
+  <p class="lead"><a href="demo-photo.en.html">English</a> · <a href="demo-photo.html">日本語</a></p>
+  <p class="lead">This demo loads the CSV below (<a href="sample-bom.en.csv">sample-bom.en.csv</a>) as it is.
+  Put a photo in the CSV <code>img</code> column, a part page in <code>href</code>, and a memo in <code>note</code>,
+  and they become the centre photo, list thumbnails, and a quick view with the whole photo and a part-page button.
+  Photo credits are in demo-img/CREDITS.md.</p>
+  <p class="lead">Sample data: <a href="sample-bom.en.csv" download>sample-bom.en.csv</a> / <a href="sample-bom.en.json" download>sample-bom.en.json</a> (switching and downloads are also in the <a href="playground.en.html">Playground</a>)</p>
+  <p class="lead" style="font-size:12px">Photos: engine — photobeppus, CC BY-SA 2.0 / piston — Studio Tico (from the Partline project files) / ring and gasket — Honda CB77 Restoration, CC BY 2.0 / bearing — Massimiliano Lincetto, CC BY-SA 3.0 / crankshaft — Gwafton, CC BY-SA 3.0 / connecting rod — public domain (scan: Andy Dingley). See demo-img/CREDITS.md for details.</p>
+  <div id="stage"></div>
+  <h2 style="font-size:15px;margin-top:28px">Loaded CSV</h2>
+  <pre id="csv"></pre>
+</main>
+<script src="./holon.js"></script>
+<script>
+  var csv = document.getElementById("csv").textContent =
+    "id,parent,name,value,img,href,note\n" +
+    "engine,,Engine ASSY,,demo-img/engine.jpg,#part-engine,Two-stroke single-cylinder (prototype data)\n" +
+    "cylinder,engine,Cylinder,,,,\n" +
+    "piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,\"Single ring, KT compatible (provisional)\"\n" +
+    "ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,\"For φ52, single ring\"\n" +
+    "pin,piston,Piston pin,1,,#part-pin,\n" +
+    "circlip,piston,Circlip,2,,#part-circlip,\n" +
+    "gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,\n" +
+    "head,engine,Head,3,,#part-head,\n" +
+    "crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,\n" +
+    "conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,\n" +
+    "bearing,crank,Bearing,2,demo-img/bearing.jpg,#part-bearing,\n" +
+    "case,engine,Case,4,,#part-case,\n";
+  holon.mount(document.getElementById("stage"), holon.fromCSV(csv), { marks: {} });
+</script>
+</body>
+</html>

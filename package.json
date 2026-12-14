@@ -8,6 +8,7 @@
   "files": [
     "holon.js",
     "holon.ja.js",
+    "holon.d.ts",
     "README.md",
     "README.ja.md",
     "LICENSE"
@@ -18,7 +19,7 @@
     "type": "git",
     "url": "git+https://github.com/taisukey/holon.git"
   },
-  "homepage": "https://taisukey.github.io/holon/demo-photo.html",
+  "homepage": "https://taisukey.github.io/holon/demo-photo.en.html",
   "keywords": [
     "keifu",
     "sunburst",
@@ -32,5 +33,6 @@
     "lineage",
     "visualization",
     "diff"
-  ]
+  ],
+  "types": "holon.d.ts"
 }
