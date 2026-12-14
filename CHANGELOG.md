@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.4 — 2026-12-15
 
 - Muse 10-loop inspection fixes: CSV rows with extra cells and
   duplicate mapped header columns throw instead of being silently
@@ -8,6 +8,15 @@
   name; a destroyed handle no longer resurrects the chart; mark
   chip labels are localised; `holon.d.ts` handle methods return
   the handle for chaining, as the implementation does.
+- Parallel inspection fixes: `fromKeifu` caps materialised
+  occurrences at 100,000 instead of expanding shared parts until
+  the tab dies; ACCESSIBILITY.md now matches the real tab order
+  and sibling-share labels; the quick view traps Tab; the CSV
+  formula guard covers leading whitespace/control characters;
+  total overflow throws by name; backslash-obfuscated hrefs are
+  rejected; empty palette and bad size throw; boolean/array/hex
+  values are rejected. Gzip budget revised 13 KB to 13.5 KB
+  (taisukey, 2026-12-15).
 
 ## 0.7.3 — 2026-12-15
 

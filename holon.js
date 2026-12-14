@@ -97,7 +97,9 @@
     });
   }
   function leafValue(v) {
-    if (v === undefined || v === null || v === "") return 0;
+    if (v === undefined || v === null || (typeof v === "string" && v.trim() === "")) return 0;
+    if (typeof v !== "number" && typeof v !== "string") throw new Error("holon: bad value");
+    if (typeof v === "string" && !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())) throw new Error("holon: bad value");
     var num = +v;
     if (!isFinite(num) || num < 0) throw new Error("holon: bad value");
     return num;
@@ -105,6 +107,7 @@
   function safeHref(h) {
     if (!h) return null;
     var t = String(h).replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+/, "");
+    if (/^[\\/]{2}/.test(t) && !/^\/\//.test(t)) return null;
     if (/^(https?:)?\/\//i.test(t)) return t;
     if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null;
     return t;
@@ -116,7 +119,9 @@
     var strings = {};
     for (var k in DEFAULT_STRINGS) strings[k] = (opts.strings && has(opts.strings, k)) ? opts.strings[k] : DEFAULT_STRINGS[k];
     var palette = opts.palette || DEFAULT_PALETTE;
-    var size = opts.size || 560;
+    if (!palette.length) throw new Error("holon: palette must not be empty");
+    var size = opts.size == null ? 560 : opts.size;
+    if (!isFinite(size) || size <= 0) throw new Error("holon: bad size");
 
     var root = null, byId = Object.create(null), dupId = Object.create(null), focusNode = null, selected = null, diffSummary = null;
     // M3 marks (on when opts.marks is passed)
@@ -137,7 +142,7 @@
           else delete opts.marks[key];
         } catch (e) { /* a frozen marks object still works through onMark */ }
       }
-      if (opts.onMark) { var snap = {}; for (var sk in marksState) snap[sk] = marksState[sk]; opts.onMark(key, next, snap); }
+      if (opts.onMark) { var snap = {}; for (var sk in marksState) Object.defineProperty(snap, sk, { value: marksState[sk], enumerable: true, configurable: true, writable: true }); opts.onMark(key, next, snap); }
       restoreChipIndex = chipIndex;
       render();
     }
@@ -155,6 +160,7 @@
         for (i = 0; i < kids.length; i++) { index(kids[i], node, path + "." + i); total += kids[i]._total; }
         node._total = total;
       }
+      if (!isFinite(node._total)) throw new Error("holon: bad value (total overflow)");
       return node;
     }
     function resolveRef(ref) {
@@ -237,7 +243,16 @@
       if (qclose.focus) qclose.focus();
     }
     quickEl.addEventListener("click", function (e) { if (e.target === quickEl) closeQuick(); });
-    quickEl.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) closeQuick(); });
+    quickEl.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.keyCode === 27) closeQuick();
+      else if (e.key === "Tab" || e.keyCode === 9) {
+        var f = quickEl.querySelectorAll("a[href], button");
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
 
     function pathTo(node) {
       var p = [], cur = node;
@@ -629,6 +644,7 @@
     var kids = n.children || [], t = 0, i;
     if (!kids.length) { n._total = leafValue(n.value); return n._total; }
     for (i = 0; i < kids.length; i++) t += totals(kids[i]);
+    if (!isFinite(t)) throw new Error("holon: bad value (total overflow)");
     n._total = t;
     return t;
   }
@@ -695,8 +711,8 @@
   }
   function csvCell(v) {
     v = String(v == null ? "" : v);
-    if (/^[=+\-@]/.test(v)) v = "'" + v; // spreadsheet formula guard
-    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    if (/^[\s\u0000-\u001f]*[=+\-@]/.test(v)) v = "'" + v; // spreadsheet formula guard
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
   function marksToCSV(rows) {
     var out = ["key,name,path,mark,share"];
@@ -841,13 +857,15 @@
       var from = String(e.from), to = String(e.to), edgeKey = JSON.stringify([from, to]);
       if (has(seenEdge, edgeKey)) throw new Error("holon.fromKeifu: duplicate edge \"" + from + "\" -> \"" + to + "\"");
       seenEdge[edgeKey] = true;
-      var qty = e.qty == null ? 1 : +e.qty;
+      var qty;
+      try { qty = e.qty == null ? 1 : leafValue(e.qty); } catch (err) { qty = 0; }
       if (!isFinite(qty) || qty <= 0) throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\"");
       (childrenOf[from] = childrenOf[from] || []).push({ id: to, qty: qty });
       hasParent[to] = true;
     });
-    var visited = Object.create(null);
+    var visited = Object.create(null), occurrences = 0;
     function build(id, acc, path, depth) {
+      if (++occurrences > 100000) throw new Error("holon.fromKeifu: too many occurrences (shared parts expand past 100000)");
       if (depth > 2000) throw new Error("holon.fromKeifu: too deep");
       if (!isFinite(acc)) throw new Error("holon.fromKeifu: bad qty (path product overflow)");
       if (path[id]) throw new Error("holon.fromKeifu: cycle detected at \"" + id + "\"");
@@ -879,7 +897,7 @@
     return tree;
   }
 
-  var api = { mount: mount, fromKeifu: fromKeifu, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.7.3" };
+  var api = { mount: mount, fromKeifu: fromKeifu, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.7.4" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

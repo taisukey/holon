@@ -1,7 +1,7 @@
 # Accessibility
 
 What holon does — and does not — do about accessibility, stated
-plainly so nobody has to guess. This document describes holon 0.7.3.
+plainly so nobody has to guess. This document describes holon 0.7.4.
 If you find a gap that is not listed here, please open an issue.
 
 ## What works
@@ -15,9 +15,12 @@ If you find a gap that is not listed here, please open an issue.
   with its share of the current whole; the panel headline gives the
   shown part a second number, its share of the original root.
   Nothing is conveyed by colour or arc size alone.
-- **Keyboard operation.** Every arc is focusable (`tabindex="0"`,
-  `role="button"`) and activates with Enter or Space; its accessible
-  name includes the part's name and its share of the current whole.
+- **Keyboard operation.** Drawn arcs are buttons (`role="button"`)
+  and activate with Enter or Space. Arcs wide enough to aim at are
+  in the tab order (`tabindex="0"`); hair-thin arcs carry
+  `tabindex="-1"` and sub-pixel arcs are not drawn, so their panel
+  row is the keyboard entrance. An arc's accessible name includes
+  the part's name and its share among its siblings.
   The centre is also a button ("up" / one level out). Breadcrumbs
   are real `<button>` elements, and the current whole is marked
   with `aria-current`.

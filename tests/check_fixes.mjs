@@ -116,3 +116,17 @@ assert.throws(() => holon.fromCSV("id,parent,name,value\na,,A,1,EXTRA"), /extra 
 assert.throws(() => holon.fromCSV("id,id,name,value\na,b,A,1"), /duplicate CSV column/);
 assert.throws(() => holon.diffTrees(null, { name: "R", value: 1 }), /needs a tree/);
 assert.throws(() => holon.decisionList(null, {}), /needs a tree/);
+
+// parallel 10-loop findings
+assert.throws(() => holon.fromRows([{ id: "a", name: "A", value: true }]), /bad value/);
+assert.throws(() => holon.fromRows([{ id: "a", name: "A", value: "0x10" }]), /bad value/);
+assert.throws(() => holon.decisionList({ name: "R", children: [{ name: "x", value: 1e308 }, { name: "y", value: 1e308 }] }, {}), /total overflow/);
+assert.ok(holon.marksToCSV([{ key: "\t=cmd", name: " =cmd", path: "\r=cmd", mark: "flag", share: 1 }]).includes("'\t=cmd"));
+assert.throws(() => {
+  const nodes = [], edges = [];
+  for (let i = 0; i < 25; i++) {
+    nodes.push({ id: "a" + i }, { id: "b" + i });
+    if (i) edges.push({ from: "a" + (i - 1), to: "a" + i }, { from: "a" + (i - 1), to: "b" + i }, { from: "b" + (i - 1), to: "a" + i });
+  }
+  holon.fromKeifu({ nodes, edges });
+}, /too many occurrences/);
