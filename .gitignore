@@ -1,3 +1,5 @@
 NOTES.md
 demo_*.png
 __pycache__/
+.DS_Store
+tests/shots/*.png
