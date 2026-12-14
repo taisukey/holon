@@ -422,16 +422,17 @@
       lines.forEach(function (ln, i) {
         var t = document.createElementNS(NS, "text");
         t.setAttribute("x", size / 2); t.setAttribute("y", size / 2 + (i - (lines.length - 1) / 2) * 15 + 4);
-        t.setAttribute("font-size", "12");
+        t.setAttribute("font-size", isLeafFocus ? "15" : "12");
         t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // for exportSVG
         if (focusNode.img) { t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.65)"); t.setAttribute("stroke-width", "3"); }
-        t.textContent = ln.length > 8 ? ln.slice(0, 7) + "…" : ln;
+        var maxChars = isLeafFocus ? 18 : 8;
+        t.textContent = ln.length > maxChars ? ln.slice(0, maxChars - 1) + "…" : ln;
         g.appendChild(t);
       });
       if (focusNode._parent) {
         centreEl = g;
         g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
-        g.setAttribute("aria-label", strings.up);
+        g.setAttribute("aria-label", focusNode._label + strings.colon + strings.up);
         g.addEventListener("click", function () { api.up(); });
         g.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.up(); } });
       }
@@ -717,6 +718,7 @@
     for (i = 0; i < order.length; i++) {
       r = order[i]; n = byId[String(r.id)];
       var p = (r.parent == null || r.parent === "") ? null : byId[String(r.parent)];
+      if (r.parent != null && r.parent !== "" && !p) throw new Error("holon: unknown parent \"" + r.parent + "\"");
       if (p === n) throw new Error("holon: parent cycle");
       if (p) p.children.push(n); else roots.push(n);
     }
@@ -728,6 +730,7 @@
       delete node.value;
       node.children.forEach(prune);
     }
+    if (!roots.length) throw new Error("holon: no rows");
     roots.forEach(prune);
     if (roots.length === 1) return roots[0];
     return { id: "__root__", name: "root", children: roots };

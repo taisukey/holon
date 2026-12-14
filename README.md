@@ -22,7 +22,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 12.7 KB gzipped** (`holon.js`, 44.1 KB raw; zlib,
+- **One file, 12.8 KB gzipped** (`holon.js`, 44.4 KB raw; zlib,
   KB = 1,024 bytes) — plain script tag, no build step, no framework.
   An optional second file, `holon.ja.js`, adds Japanese UI strings.
 - **Runs on old browsers** — ES5 syntax throughout, no transpiling.
@@ -239,8 +239,8 @@ Options for `mount`:
 | Option | Default | What it does |
 |---|---|---|
 | `size` | 560 | Chart size in px |
-| `palette` | 12 colours | Branch colours, used as signs |
-| `colors` | accent / grey | Diff colours for added / removed parts |
+| `palette` | 8 colours | Branch colours, used as signs |
+| `colors` | — | Per-node colour overrides, keyed by node id or label |
 | `strings` | English | UI labels (pass `holon.jaStrings` for Japanese) |
 | `hash` | true | Keep the focus path in the URL hash |
 | `marks` | off | A marks object switches marking on; it is updated in place |

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- `fromRows` / `fromCSV`: an unknown parent and empty input now
+  throw by name instead of silently re-rooting the row or returning
+  an empty synthetic root.
+- Centre label: a focused leaf gets a larger label and more
+  characters before truncation; the centre button's accessible name
+  includes the focused part.
+- Docs corrected: the default palette has 8 colours, and `colors`
+  is a per-node override map keyed by id or label (not diff colours).
+- Demo and Playground pages name the keifu-family seat and link to
+  ohgi and keifu.
+
 ## 0.7.1 — 2026-12-15
 
 - English photo demo and Playground (`demo-photo.en.html`,

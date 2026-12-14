@@ -90,3 +90,9 @@ ok("mark value 'constructor' is not a mark", rowsC.length === 0, rowsC);
 
 console.log(fails ? fails + " FAILURES" : "all passed");
 process.exit(fails ? 1 : 0);
+
+// unknown parents and empty input are named, never silently re-rooted
+assert.throws(() => holon.fromRows([{ id: "a", parent: "ghost", name: "A", value: 1 }]), /unknown parent "ghost"/);
+assert.throws(() => holon.fromRows([]), /no rows/);
+assert.throws(() => holon.fromCSV(""), /no rows/);
+assert.throws(() => holon.fromCSV("id,parent,name,value\n"), /no rows/);

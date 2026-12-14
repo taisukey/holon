@@ -80,7 +80,7 @@ export interface HolonStrings {
 export interface HolonOptions {
   size?: number;
   palette?: string[];
-  colors?: { added?: string; removed?: string; [key: string]: string | undefined };
+  colors?: Record<string, string>;
   strings?: Partial<HolonStrings>;
   hash?: boolean;
   marks?: Record<string, HolonMark>;
