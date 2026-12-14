@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 — 2026-12-15
 
 - English photo demo and Playground (`demo-photo.en.html`,
   `playground.en.html`, `sample-bom.en.csv` / `.json`); the English
