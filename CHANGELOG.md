@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- DS review 5 fixes: rows without an id throw instead of being
+  silently dropped; `href` values have ASCII control characters
+  stripped before the scheme check, closing a `java\nscript:`
+  sanitizer bypass; `select()` fires `onSelect`; a changed leaf
+  root counts in the diff summary; the synthetic root id in
+  `fromRows` avoids colliding with a real `__root__` node; leaf
+  values are validated at import; numeric ids keep their type;
+  deep inputs throw `holon: too deep` instead of `RangeError`.
+
 ## 0.7.2 — 2026-12-15
 
 - `fromRows` / `fromCSV`: an unknown parent and empty input now

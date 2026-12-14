@@ -103,7 +103,7 @@
   }
   function safeHref(h) {
     if (!h) return null;
-    var t = String(h).replace(/^\s+/, "");
+    var t = String(h).replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+/, "");
     if (/^(https?:)?\/\//i.test(t)) return t;
     if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null;
     return t;
@@ -584,7 +584,7 @@
       },
       up: function () { if (focusNode._parent) setFocus(focusNode._parent, true); return api; },
       reset: function () { setFocus(root, true); return api; },
-      select: function (ref) { var n = resolveRef(ref); if (n) { selected = n; renderDetail(); } return api; },
+      select: function (ref) { var n = resolveRef(ref); if (n) { selected = n; renderDetail(); if (opts.onSelect) opts.onSelect(n._id, n); } return api; },
       getFocus: function () { return focusNode; },
       setData: function (d) { setData(d); return api; },
       exportSVG: function () {
@@ -607,7 +607,8 @@
   }
 
   // ---- diff (M1) ----
-  function cloneTree(n) {
+  function cloneTree(n, depth) {
+    if ((depth || 0) > 2000) throw new Error("holon: too deep");
     var c = {}, k;
     for (k in n) {
       if (!has(n, k)) continue;
@@ -616,7 +617,7 @@
     }
     if (n._diff) c._diff = n._diff; // decisionList excludes ghosts via this
     if (n._totalB != null) c._totalB = n._totalB;
-    if (n.children) c.children = n.children.map(cloneTree);
+    if (n.children) c.children = n.children.map(function (kid) { return cloneTree(kid, (depth || 0) + 1); });
     return c;
   }
   function totals(n) {
@@ -661,7 +662,7 @@
     // a subtree counts once, at its root
     (function count(n, isRoot, inChanged) {
       var deeper = inChanged;
-      if (!isRoot) {
+      if (!isRoot || !(n.children && n.children.length)) {
         if (n._diff === "new") { summary.added++; return; }
         if (n._diff === "gone") { summary.removed++; return; }
         if (n._diff === "changed" && !inChanged) { summary.changed++; deeper = true; }
@@ -705,14 +706,14 @@
   function fromRows(rows) {
     var byId = Object.create(null), order = [], i, r, n;
     for (i = 0; i < rows.length; i++) {
-      r = rows[i]; if (r == null || r.id == null || r.id === "") continue;
+      r = rows[i]; if (r == null || r.id == null || r.id === "") throw new Error("holon: row without id");
       if (byId[String(r.id)]) throw new Error("holon: duplicate id " + r.id);
-      n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
-      if (r.value != null && r.value !== "") n.value = +r.value;
+      n = { id: r.id, name: r.name || r.label || String(r.id), children: [] };
+      if (r.value != null && r.value !== "") n.value = leafValue(r.value);
       if (r.img) n.img = String(r.img);
       if (r.href) n.href = String(r.href);
       if (r.note) n.note = String(r.note);
-      byId[n.id] = n; order.push(r);
+      byId[String(r.id)] = n; order.push(r);
     }
     var roots = [];
     for (i = 0; i < order.length; i++) {
@@ -721,6 +722,21 @@
       if (r.parent != null && r.parent !== "" && !p) throw new Error("holon: unknown parent \"" + r.parent + "\"");
       if (p === n) throw new Error("holon: parent cycle");
       if (p) p.children.push(n); else roots.push(n);
+    }
+    var depthOf = Object.create(null), rowById = Object.create(null);
+    for (i = 0; i < order.length; i++) rowById[String(order[i].id)] = order[i];
+    for (i = 0; i < order.length; i++) {
+      var chain = [], cur = order[i], inChain = Object.create(null);
+      while (cur && depthOf[String(cur.id)] == null) {
+        if (inChain[String(cur.id)]) throw new Error("holon: parent cycle");
+        inChain[String(cur.id)] = true;
+        chain.push(cur);
+        if (chain.length > 2000) throw new Error("holon: too deep");
+        cur = (cur.parent == null || cur.parent === "") ? null : rowById[String(cur.parent)];
+      }
+      var base = cur ? depthOf[String(cur.id)] : -1;
+      for (var j = chain.length - 1; j >= 0; j--) depthOf[String(chain[j].id)] = ++base;
+      if (base > 2000) throw new Error("holon: too deep");
     }
     var seen = 0;
     (function count(node) { seen++; (node.children || []).forEach(count); })( { children: roots } );
@@ -733,7 +749,9 @@
     if (!roots.length) throw new Error("holon: no rows");
     roots.forEach(prune);
     if (roots.length === 1) return roots[0];
-    return { id: "__root__", name: "root", children: roots };
+    var rootId = "__root__", suffix = 2;
+    while (has(byId, rootId)) rootId = "__root_" + (suffix++) + "__";
+    return { id: rootId, name: "root", children: roots };
   }
 
   function parseCSV(text) {

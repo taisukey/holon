@@ -51,13 +51,14 @@ const rows6 = H.decisionList({ name: "constructor", value: 1 }, {});
 ok("constructor key safe", rows6.length === 0, rows6);
 
 // negative / non-numeric leaf values throw (0.6.1: no silent data loss)
-const t7 = H.fromRows([
-  { id: "r", parent: "", name: "R" },
-  { id: "n", parent: "r", name: "Neg", value: -5 },
-  { id: "p", parent: "r", name: "Pos", value: 5 },
-]);
 let threw7 = false;
-try { H.decisionList(t7, { p: "flag" }); } catch (e) { threw7 = /bad value/.test(e.message); }
+try {
+  H.fromRows([
+    { id: "r", parent: "", name: "R" },
+    { id: "n", parent: "r", name: "Neg", value: -5 },
+    { id: "p", parent: "r", name: "Pos", value: 5 },
+  ]);
+} catch (e) { threw7 = /bad value/.test(e.message); }
 ok("negative leaf value throws", threw7);
 
 // ---- round 2 (v0.5.3) ----
@@ -96,3 +97,16 @@ assert.throws(() => holon.fromRows([{ id: "a", parent: "ghost", name: "A", value
 assert.throws(() => holon.fromRows([]), /no rows/);
 assert.throws(() => holon.fromCSV(""), /no rows/);
 assert.throws(() => holon.fromCSV("id,parent,name,value\n"), /no rows/);
+
+// DS review 5: empty-id rows throw, import validates values, ids keep type
+assert.throws(() => holon.fromRows([{ id: "a", name: "A", value: 1 }, { id: "", parent: "a", name: "B", value: 2 }]), /row without id/);
+assert.throws(() => holon.fromRows([null]), /row without id/);
+assert.throws(() => holon.fromCSV("id,parent,name,value\na,,A,\n, ,Orphan,5\n"), /row without id/);
+assert.throws(() => holon.fromCSV("a,,A,\nb,a,B,abc\n"), /bad value/);
+assert.throws(() => holon.fromCSV("a,,A,\nb,a,B,-5\n"), /bad value/);
+assert.strictEqual(holon.fromRows([{ id: 0, name: "Z", value: 1 }]).id, 0);
+assert.strictEqual(holon.diffTrees({ name: "R", value: 1 }, { name: "R", value: 2 }).summary.changed, 1);
+assert.strictEqual(holon.fromRows([
+  { id: "__root__", name: "Real", value: 1 },
+  { id: "x", name: "X", value: 2 }
+]).id, "__root_2__");
