@@ -1,6 +1,6 @@
 {
   "name": "@taisukey/holon",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "keifu-family tree explorer: any part becomes the whole — one file, 12.8 KB gzipped, BOM rows, CSV and the keifu grammar in. Zero dependencies.",
   "main": "holon.js",
   "unpkg": "holon.js",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.2 — 2026-12-15
 
 - `fromRows` / `fromCSV`: an unknown parent and empty input now
   throw by name instead of silently re-rooting the row or returning

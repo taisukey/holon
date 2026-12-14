@@ -32,7 +32,7 @@ npm install @taisukey/holon
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.7.1/holon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.7.2/holon.js"></script>
 ```
 
 ```js

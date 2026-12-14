@@ -1,7 +1,7 @@
 # Accessibility
 
 What holon does — and does not — do about accessibility, stated
-plainly so nobody has to guess. This document describes holon 0.7.1.
+plainly so nobody has to guess. This document describes holon 0.7.2.
 If you find a gap that is not listed here, please open an issue.
 
 ## What works
