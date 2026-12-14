@@ -20,7 +20,7 @@
   中心の写真・一覧のサムネイル・「すぐ見る」（拡大写真＋部品ページのボタン）になります。
   写真は Wikimedia Commons の CC／パブリックドメイン素材です（出典は demo-img/CREDITS.md）。</p>
   <p class="lead">サンプルデータ：<a href="sample-bom.csv" download>sample-bom.csv</a>／<a href="sample-bom.json" download>sample-bom.json</a>（切り替えとダウンロードは <a href="playground.html">Playground</a> にもあります）</p>
-  <p class="lead" style="font-size:12px">写真（Wikimedia Commons）：エンジン — Syced, CC0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）。詳細は demo-img/CREDITS.md を参照してください。</p>
+  <p class="lead" style="font-size:12px">写真（Wikimedia Commons）：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）。詳細は demo-img/CREDITS.md を参照してください。</p>
   <div id="stage"></div>
   <h2 style="font-size:15px;margin-top:28px">読み込んだ CSV</h2>
   <pre id="csv"></pre>
@@ -30,7 +30,7 @@
 <script>
   var csv = document.getElementById("csv").textContent =
     "id,parent,name,value,img,href,note\n" +
-    "engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,BRD 2ストローク単気筒（試作データ）\n" +
+    "engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）\n" +
     "cylinder,engine,シリンダー,,,,\n" +
     "piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）\n" +
     "ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング\n" +
