@@ -50,14 +50,15 @@ ok("share is B-based", rows5.length === 1 && rows5[0].share === 1, rows5);
 const rows6 = H.decisionList({ name: "constructor", value: 1 }, {});
 ok("constructor key safe", rows6.length === 0, rows6);
 
-// negative / infinite leaf values clamp to 0 instead of breaking geometry
+// negative / non-numeric leaf values throw (0.6.1: no silent data loss)
 const t7 = H.fromRows([
   { id: "r", parent: "", name: "R" },
   { id: "n", parent: "r", name: "Neg", value: -5 },
   { id: "p", parent: "r", name: "Pos", value: 5 },
 ]);
-const rows7 = H.decisionList(t7, { p: "flag" });
-ok("negative clamped (share of Pos is 1)", rows7.length === 1 && rows7[0].share === 1, rows7);
+let threw7 = false;
+try { H.decisionList(t7, { p: "flag" }); } catch (e) { threw7 = /bad value/.test(e.message); }
+ok("negative leaf value throws", threw7);
 
 // ---- round 2 (v0.5.3) ----
 // A1: a "weight" header is an alias in both detection and column lookup

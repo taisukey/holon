@@ -1,7 +1,7 @@
 {
   "name": "@taisukey/holon",
-  "version": "0.6.1",
-  "description": "A tree explorer where any part becomes the whole — one file, 11.4 KB gzipped, takes a CSV table as-is. Zero dependencies.",
+  "version": "0.7.0",
+  "description": "keifu-family tree explorer: any part becomes the whole — one file, 12.7 KB gzipped, BOM rows, CSV and the keifu grammar in. Zero dependencies.",
   "main": "holon.js",
   "unpkg": "holon.js",
   "jsdelivr": "holon.js",
@@ -18,6 +18,19 @@
     "type": "git",
     "url": "git+https://github.com/taisukey/holon.git"
   },
-  "homepage": "https://github.com/taisukey/holon",
-  "keywords": ["sunburst", "bom", "parts", "tree", "visualization", "diff"]
+  "homepage": "https://taisukey.github.io/holon/demo-photo.html",
+  "keywords": [
+    "keifu",
+    "sunburst",
+    "bom",
+    "bill-of-materials",
+    "parts",
+    "tree",
+    "tree-explorer",
+    "hierarchy",
+    "drill-down",
+    "lineage",
+    "visualization",
+    "diff"
+  ]
 }

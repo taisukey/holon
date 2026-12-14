@@ -4,7 +4,12 @@
 
 # holon
 
+**keifu 一家 · 潜って調べる**
+
 どの部分も全体になれる、小さなサンバーストです。部品表（BOM）の確認や、部品のツリーを深く見るための道具です。
+
+[写真デモ](https://taisukey.github.io/holon/demo-photo.html) ·
+[Playground](https://taisukey.github.io/holon/playground.html)
 
 **一家での holon の席は「潜って調べる」です。**「この部品は、それ自身に対して測ると何でできているか」に、押した部分を中心へ据え直して答えます。全体の構成を静止した1枚で見るのは [ohgi](https://github.com/taisukey/ohgi) の席です。
 
@@ -12,9 +17,9 @@
 
 ツリーを1つ渡します。部分を押すと、その部分が中心へ来て全体になり直し、割合はすべて「いまの全体」に対して測り直されます。中心を押すと、一段外へ戻ります。
 
-- **ファイル1つ、gzip 11.4 KB**（`holon.js`、39.4 KB。zlib で計測し、KB は 1,024 バイトです）— script タグだけで、ビルドは不要で、フレームワークも要りません。日本語の UI 文言を足す任意の2つ目のファイル `holon.ja.js` があります
+- **ファイル1つ、gzip 12.7 KB**（`holon.js`、44.1 KB。zlib で計測し、KB は 1,024 バイトです）— script タグだけで、ビルドは不要で、フレームワークも要りません。日本語の UI 文言を足す任意の2つ目のファイル `holon.ja.js` があります
 - **古いブラウザでも動きます** — 全体が ES5 の文法で、変換は要りません
-- **データは手元の形のまま渡せます** — 入れ子のツリー、親子表（BOM の形）、CSV に対応します
+- **データは手元の形のまま渡せます** — 入れ子のツリー、親子表（BOM の形）、CSV、keifu の文法（`{ nodes, edges }`）に対応します
 - **印と決定リスト** — 図の上で要確認／決定／却下を付け、リストを CSV・JSON で書き出せます
 - **依存ゼロ** — 他に何も付いてきません
 
@@ -29,7 +34,7 @@ npm install @taisukey/holon
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.6.1/holon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.7.0/holon.js"></script>
 ```
 
 ```js
@@ -81,7 +86,7 @@ function BomView({ tree }) {
 
 何でも描ける汎用チャートライブラリは、整えたデータからサンバーストを数ある図の1つとして描きます。holon はこの図だけに絞り、周りの仕事——BOM の形の取り込み、改訂の差分、印と決定リスト——までを、依存ゼロのファイル1つに収めています。
 
-keifu の文法もそのまま受け取ります。`Holon.fromKeifu(data)` は keifu／keifu-tui／keifu-mcp と同じ `{ nodes, edges }` を受け取ります。
+keifu の文法もそのまま受け取ります。`holon.fromKeifu(data)` は keifu／keifu-tui／keifu-mcp と同じ `{ nodes, edges }` を受け取ります。
 
 ## データの取り込み
 
@@ -111,6 +116,30 @@ CSV の書式は、正確には次のとおりです。
 - UTF-8 のバイトオーダーマークは取り除きます。引用符つきのセルと CRLF に対応し、空行は飛ばします。
 - 使えない入力は、落とさずに報告します。重複した id、親の循環（自分自身を親とする行を含みます）、id 列の無い見出し、負の値や数でないリーフの値は、いずれもエラーになります。
 
+keifu の文法です。keifu／keifu-tui／keifu-mcp が話す `{ nodes, edges }` を、そのまま渡します。
+
+```js
+var tree = holon.fromKeifu({
+  nodes: [
+    { id: "eng", label: "エンジン" },
+    { id: "pst", label: "ピストン" },
+    { id: "crk", label: "クランクシャフト" },
+    { id: "clip", label: "サークリップ" }
+  ],
+  edges: [
+    { from: "eng", to: "pst" },
+    { from: "eng", to: "crk" },
+    { from: "pst", to: "clip", qty: 2 },
+    { from: "crk", to: "clip", qty: 2 }
+  ]
+});
+holon.mount(el, tree);
+```
+
+共有部品は親ごとに1回ずつ現れます。つまり、使われる場所ごとに「出現」が1つできます。どの出現でも、部品自身の `id` はそのまま保たれます。リーフの値は、経路上の `qty` の積です。`qty` が無い辺は 1 として数えます。弧、パネルの行、サムネイルを押した時は、押した出現そのものが選ばれます。コードから指す場合、`focus("clip")` が効くのは id の出現が1つだけの時です。共有部品の出現は、経路で指します。たとえば `focus(["eng", "pst", "clip"])` です。`select` も同じ規則です。印は部品そのものに付くため、サークリップへ印を付けると両方の出現に効きます。決定リストには出現ごとに1行ずつ出ます。`key` は同じで、`path` が出現を区別します。
+
+使えない文法は、落とさずに報告します。id の無いノード、重複したノード id、未知のノードを指す辺、重複した辺、正の数でない `qty`、循環、ルートへ届かない成分は、いずれも原因を名指しするエラーになります。
+
 ## 写真
 
 各ノードには `img`（画像の URL またはパス）、`href`（その部品のページ）、`note`（短いメモ）を持たせられます。オブジェクトの項目としても、親子表の列としても、CSV の追加列としても書けます。持たせると：
@@ -121,23 +150,24 @@ CSV の書式は、正確には次のとおりです。
 
 辿るのは `http:`、`https:` と相対リンクだけで、それ以外のスキームの `href` は無視します。読み込めなかった写真は、壊れた形で出さずに隠します。
 
-`demo-photo.html` が `sample-bom.csv` と Wikimedia Commons の写真でこの形を示しています（出典は `demo-img/CREDITS.md` と、ページ自体にも記しています）。`playground.html` ではエンジン BOM と自転車のサンプルを切り替えられ、表示中のデータを CSV／JSON でダウンロードできます。
+[写真デモ](https://taisukey.github.io/holon/demo-photo.html) が `sample-bom.csv` と Wikimedia Commons の写真でこの形を示しています（出典は `demo-img/CREDITS.md` と、ページ自体にも記しています）。[Playground](https://taisukey.github.io/holon/playground.html) ではエンジン BOM と自転車のサンプルを切り替えられ、表示中のデータを CSV／JSON でダウンロードできます。
 
 ## API
 
 | メンバー | 内容 |
 |---|---|
 | `holon.mount(el, data, opts)` | `el` に描き、ハンドルを返します |
-| `handle.focus(id)` | そのノードを全体にします |
+| `handle.focus(idOrPath)` | そのノードを全体にします。経路の配列では、共有 id の出現を1つ指せます |
 | `handle.up()` | 一段外へ戻ります |
 | `handle.reset()` | ルートに戻ります |
-| `handle.select(id)` | 詳細パネルでノードを選びます |
+| `handle.select(idOrPath)` | 詳細パネルでノードを選びます |
 | `handle.getFocus()` | 現在フォーカスしているノードを返します |
 | `handle.setData(data)` | ツリーを差し替えます |
 | `handle.exportSVG()` | 現在の表示を SVG 文字列で返します |
 | `handle.destroy()` | 図を取り除きます |
 | `holon.fromRows(rows)` | 親子表からツリーを組みます |
 | `holon.fromCSV(text)` | CSV からツリーを組みます |
+| `holon.fromKeifu(data)` | keifu の `{ nodes, edges }` からツリーを組みます。共有部品は親ごとに現れます |
 | `holon.diffTrees(a, b)` | 2つのツリーを比べ、合成ツリーと要約を返します |
 | `holon.decisionList(tree, marks)` | 印つきノードを行（キー、名前、経路、印、割合）で返します |
 | `holon.marksToCSV(rows)` | その行を CSV 文字列にします |
@@ -170,7 +200,7 @@ CSV の書式は、正確には次のとおりです。
 - **データの取得・サーバ・トラッキングはしない**：データは渡すものです。どこかへ送信することはありません。
 - **データを黙って落とさない**：使えない入力は報告します（エラーで知らせます）。静かに捨てたり書き換えたりしません。
 - **設定は、既存の何かを消す提案とセットでなければ増やさない**：設定の数は、公開の約束の一部です。
-- **多親のグラフは扱わない**：単親のツリーだけです。親が複数ある関係は [keifu](https://github.com/taisukey/keifu) の仕事です。
+- **多親のグラフは扱わない**：図そのものは単親のツリーです。`fromKeifu` は多親の文法を、使われる場所ごとの出現へ開きます。関係そのものを読む仕事は [keifu](https://github.com/taisukey/keifu) の領分です。
 - **全体を一望する置き方はしない**：holon が出す全体は、一度に1つです。割合を扇で一望するなら [ohgi](https://github.com/taisukey/ohgi) をご覧ください。
 
 ## 実測（約束ではなく数字です）
@@ -185,6 +215,8 @@ CSV の書式は、正確には次のとおりです。
 node tests/check_import.mjs
 node tests/check_diff.mjs
 node tests/check_marks.mjs
+node tests/check_fixes.mjs
+node tests/check_fromkeifu.mjs
 python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 ```
 

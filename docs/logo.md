@@ -13,3 +13,10 @@ ring around a focused part's photo, the outline of a newly added
 part in a diff, and the flag mark. The production set (primary,
 mono, reversed, app icon, favicon, wordmark) lives in
 `logo-proto/`, with its notes in `logo-proto/README.md`.
+
+The family lockup is words, not a prefix: the wordmark stays
+"holon — every part is a whole", with "keifu family · drill in"
+("keifu 一家 · 潜って調べる" in Japanese) set beneath or beside it
+where the family relationship needs naming. holon is a peer with
+its own seat, not a submodule, so the name never becomes
+"keifu-holon".

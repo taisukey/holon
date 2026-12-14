@@ -4,9 +4,14 @@
 
 # holon
 
+**keifu family · drill in**
+
 A tiny sunburst where every part can become the whole — for reviewing
 a bill of materials (BOM), or any tree of parts, and drilling into
 what it is made of.
+
+[Live photo demo](https://taisukey.github.io/holon/demo-photo.html) ·
+[Playground](https://taisukey.github.io/holon/playground.html)
 
 **holon's seat in the family: drill in.** It answers "what is this
 part made of, measured against itself?" by re-centering on the part
@@ -17,12 +22,13 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 11.4 KB gzipped** (`holon.js`, 39.4 KB raw; zlib,
+- **One file, 12.7 KB gzipped** (`holon.js`, 44.1 KB raw; zlib,
   KB = 1,024 bytes) — plain script tag, no build step, no framework.
   An optional second file, `holon.ja.js`, adds Japanese UI strings.
 - **Runs on old browsers** — ES5 syntax throughout, no transpiling.
 - **Bring your data as it is** — a nested tree, parent–child rows
-  (the shape of a BOM), or CSV text.
+  (the shape of a BOM), CSV text, or the keifu grammar
+  (`{ nodes, edges }`).
 - **Marks and a decision list** — flag / decide / reject parts on the
   chart, export the list as CSV or JSON.
 - **Zero dependencies** — nothing else arrives with it.
@@ -40,7 +46,7 @@ npm install @taisukey/holon
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.6.1/holon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.7.0/holon.js"></script>
 ```
 
 ```js
@@ -111,7 +117,9 @@ holon is only this one chart, and it brings the work around it:
 BOM-shaped import, revision diff, marks and a decision list, in one
 file with zero dependencies.
 
-It also speaks the keifu grammar directly: `Holon.fromKeifu(data)` takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp speak it.
+It also speaks the keifu grammar directly: `holon.fromKeifu(data)`
+takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp
+speak it.
 
 ## Importing data
 
@@ -140,6 +148,43 @@ holon.mount(el, holon.fromCSV(csvText));
 
 The exact CSV format — columns, aliases, errors — is in [docs/csv-format.md](docs/csv-format.md).
 
+The keifu grammar — the same `{ nodes, edges }` that keifu,
+keifu-tui and keifu-mcp speak:
+
+```js
+var tree = holon.fromKeifu({
+  nodes: [
+    { id: "eng", label: "Engine" },
+    { id: "pst", label: "Piston" },
+    { id: "crk", label: "Crankshaft" },
+    { id: "clip", label: "Circlip" }
+  ],
+  edges: [
+    { from: "eng", to: "pst" },
+    { from: "eng", to: "crk" },
+    { from: "pst", to: "clip", qty: 2 },
+    { from: "crk", to: "clip", qty: 2 }
+  ]
+});
+holon.mount(el, tree);
+```
+
+A shared part appears once under each parent — one *occurrence* per
+use — and keeps its own `id` at every occurrence. A leaf's value is
+the product of the `qty`s along its path (a missing `qty` counts as
+1). Clicking an arc, a panel row or a thumbnail always chooses the
+occurrence you clicked. From code, `focus("clip")` works only when
+the id occurs once; name a shared occurrence by its path:
+`focus(["eng", "pst", "clip"])`. `select` follows the same rule.
+Marks belong to the logical part, so marking the circlip marks both
+occurrences, and the decision list shows one row per occurrence —
+the same `key`, told apart by `path`.
+
+Bad grammar is reported, never dropped: a node without an id, a
+duplicate node id, an edge to an unknown node, a duplicate edge, a
+`qty` that is not a positive number, a cycle, or a component that
+never reaches a root all throw an error naming the culprit.
+
 ## Photos
 
 A node may carry `img` (an image URL or path), `href` (its own page)
@@ -159,26 +204,29 @@ Only `http:`, `https:` and relative links are followed; an `href`
 with any other scheme is ignored. A photo that fails to load is
 hidden rather than shown broken.
 
-`demo-photo.html` shows this with `sample-bom.csv` and photos from
-Wikimedia Commons (credits in `demo-img/CREDITS.md`, and on the page
-itself). `playground.html` switches between the engine BOM and a
-bicycle sample, and downloads the current dataset as CSV or JSON.
+The [live photo demo](https://taisukey.github.io/holon/demo-photo.html)
+shows this with `sample-bom.csv` and photos from Wikimedia Commons
+(credits in `demo-img/CREDITS.md`, and on the page itself). The
+[playground](https://taisukey.github.io/holon/playground.html)
+switches between the engine BOM and a bicycle sample, and downloads
+the current dataset as CSV or JSON.
 
 ## API
 
 | Member | What it does |
 |---|---|
 | `holon.mount(el, data, opts)` | Renders into `el` and returns a handle |
-| `handle.focus(id)` | Makes that node the whole |
+| `handle.focus(idOrPath)` | Makes that node the whole; a path array names one occurrence of a shared id |
 | `handle.up()` | Steps one level out |
 | `handle.reset()` | Returns to the root |
-| `handle.select(id)` | Selects a node in the detail panel |
+| `handle.select(idOrPath)` | Selects a node in the detail panel |
 | `handle.getFocus()` | The currently focused node |
 | `handle.setData(data)` | Replaces the tree |
 | `handle.exportSVG()` | Returns the current view as an SVG string |
 | `handle.destroy()` | Removes the chart |
 | `holon.fromRows(rows)` | Builds a tree from parent–child rows |
 | `holon.fromCSV(text)` | Builds a tree from CSV text |
+| `holon.fromKeifu(data)` | Builds a tree from keifu `{ nodes, edges }`; shared parts appear once per parent |
 | `holon.diffTrees(a, b)` | Compares two trees; returns a merged tree and a summary |
 | `holon.decisionList(tree, marks)` | The marked nodes as rows (key, name, path, mark, share) |
 | `holon.marksToCSV(rows)` | Those rows as CSV text |
@@ -218,9 +266,10 @@ To stay small and focused, holon will not add:
   (an error is thrown), never quietly dropped or rewritten.
 - **No new option without removing an existing one.** The option
   count is part of the public contract.
-- **No multi-parent graphs.** Single-parent trees only. A relation
-  with several parents is [keifu](https://github.com/taisukey/keifu)'s
-  job.
+- **No multi-parent graphs.** The chart itself is a single-parent
+  tree. `fromKeifu` flattens a multi-parent grammar into one
+  occurrence per use; reading the relation itself remains
+  [keifu](https://github.com/taisukey/keifu)'s job.
 - **No overview-first layout.** holon shows one whole at a time.
   For a one-glance composition fan, see
   [ohgi](https://github.com/taisukey/ohgi).
@@ -238,6 +287,8 @@ Python + Playwright for the browser checks):
 node tests/check_import.mjs
 node tests/check_diff.mjs
 node tests/check_marks.mjs
+node tests/check_fixes.mjs
+node tests/check_fromkeifu.mjs
 python3 tests/check_demo.py        # and the other tests/check_*.py
 ```
 

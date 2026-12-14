@@ -1,7 +1,7 @@
 # Accessibility
 
 What holon does — and does not — do about accessibility, stated
-plainly so nobody has to guess. This document describes holon 0.6.1.
+plainly so nobody has to guess. This document describes holon 0.7.0.
 If you find a gap that is not listed here, please open an issue.
 
 ## What works
@@ -28,7 +28,10 @@ If you find a gap that is not listed here, please open an issue.
 - **Keyboard focus survives re-renders.** Activating an arc moves
   focus to the centre of the new whole; cycling a mark returns
   focus to the same chip; panel and breadcrumb buttons behave
-  the same way. Focus is never dropped to the page top.
+  the same way. Focus is never dropped to the page top. When the
+  same part id occurs under several parents, activation and focus
+  restoration follow the occurrence that was chosen, not merely
+  the id.
 - **Focus changes are announced.** A polite `aria-live` region
   names the new whole and its share of the root whenever the
   focus moves.

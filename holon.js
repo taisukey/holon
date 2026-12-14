@@ -117,21 +117,27 @@
     var palette = opts.palette || DEFAULT_PALETTE;
     var size = opts.size || 560;
 
-    var root = null, byId = {}, parentOf = {}, focusNode = null, selected = null, diffSummary = null;
+    var root = null, byId = Object.create(null), dupId = Object.create(null), focusNode = null, selected = null, diffSummary = null;
     // M3 marks (on when opts.marks is passed)
     var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: no inherited keys
-    var restoreArcId = null, restoreChipKey = null, restoreBtnId = null; // focus restore (A11y)
+    var restoreArcNode = null, restoreChipIndex = -1, restoreBtnNode = null; // focus restore (A11y)
     if (opts.marks) for (var mk in opts.marks) if (glyphOf(opts.marks[mk])) marksState[mk] = opts.marks[mk];
     function keyOfNode(node) {
       if (node.id != null && node.id !== "") return String(node.id);
       return pathTo(node).map(function (n) { return n.label || n.name || ""; }).join("/"); // same key shape as decisionList
     }
-    function cycleMark(key) {
+    function cycleMark(key, chipIndex) {
       var cur = marksState[key] || null;
       var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
       if (next) marksState[key] = next; else delete marksState[key];
+      if (opts.marks && typeof opts.marks === "object") { // updated in place, as documented
+        try {
+          if (next) Object.defineProperty(opts.marks, key, { value: next, enumerable: true, configurable: true, writable: true });
+          else delete opts.marks[key];
+        } catch (e) { /* a frozen marks object still works through onMark */ }
+      }
       if (opts.onMark) { var snap = {}; for (var sk in marksState) snap[sk] = marksState[sk]; opts.onMark(key, next, snap); }
-      restoreChipKey = key;
+      restoreChipIndex = chipIndex;
       render();
     }
 
@@ -139,7 +145,9 @@
       node._id = node.id != null ? String(node.id) : path;
       node._label = node.label || node.name || node._id;
       node._parent = parent;
-      byId[node._id] = node; parentOf[node._id] = parent;
+      // _id is the part's own id and may repeat at several occurrences;
+      // the node object itself is the occurrence identity.
+      if (has(byId, node._id)) dupId[node._id] = true; else byId[node._id] = node;
       var kids = node.children || [], total = 0, i;
       if (!kids.length) { node._total = leafValue(node.value); }
       else {
@@ -148,9 +156,26 @@
       }
       return node;
     }
+    function resolveRef(ref) {
+      if (Array.isArray(ref)) {
+        if (!ref.length || !root) return null;
+        var ids = ref.map(String), cur = root, i = 0;
+        if (ids[0] === root._id) i = 1;
+        else if (root._id !== "__root__") return null; // a path starts at the root; a synthetic root may be omitted
+        for (; i < ids.length; i++) {
+          var kids = cur.children || [], next = null;
+          for (var j = 0; j < kids.length; j++) if (kids[j]._id === ids[i]) { next = kids[j]; break; }
+          if (!next) return null;
+          cur = next;
+        }
+        return cur;
+      }
+      var id = String(ref);
+      return dupId[id] ? null : (byId[id] || null); // an ambiguous id names no one occurrence
+    }
     function setData(d, initial) {
       if (tooDeep(d, 0)) throw new Error("holon: too deep");
-      byId = {}; parentOf = {}; diffSummary = null;
+      byId = Object.create(null); dupId = Object.create(null); diffSummary = null;
       var tree;
       if (opts.diff) {
         var res = diffTrees(opts.diff, d);
@@ -274,8 +299,10 @@
         if (i) { var sep = mkEl("span"); sep.textContent = "›"; crumbs.appendChild(sep); }
         var b = mkEl("button"); b.type = "button"; b.textContent = n._label;
         if (n === focusNode) b.setAttribute("aria-current", "true");
-        if (n._id === restoreBtnId) restoreCrumbEl = b;
-        b.addEventListener("click", function () { restoreBtnId = n._id; api.focus(n._id); });
+        if (n === restoreBtnNode) restoreCrumbEl = b;
+        (function (node) {
+          b.addEventListener("click", function () { restoreBtnNode = node; setFocus(node, true); });
+        })(n);
         crumbs.appendChild(b);
       });
       resetBtn.style.visibility = focusNode === root ? "hidden" : "visible";
@@ -335,8 +362,8 @@
           p.setAttribute("aria-label", kid._label + " " + fmtPct(shareOf(kid)) +
             (kid._diff === "gone" ? " " + strings.removed : kid._diff === "new" ? " " + strings.added : ""));
           (function (kid2) {
-            p.addEventListener("click", function () { restoreArcId = kid2._id; api.focus(kid2._id); });
-            p.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArcId = kid2._id; api.focus(kid2._id); } });
+            p.addEventListener("click", function () { restoreArcNode = kid2; setFocus(kid2, true); });
+            p.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArcNode = kid2; setFocus(kid2, true); } });
           })(kid);
           var title = document.createElementNS(NS, "title");
           title.textContent = kid._label + " — " + fmtPct(shareOf(kid));
@@ -411,16 +438,16 @@
       svg.appendChild(g);
       stage.appendChild(svg);
       renderDetail();
-      if (restoreArcId != null && centreEl && focusNode._id === restoreArcId) { tryFocus(centreEl); restoreArcId = null; }
-      if (restoreBtnId != null) {
-        if (centreEl && focusNode._id === restoreBtnId) tryFocus(centreEl);
+      if (restoreArcNode && centreEl && focusNode === restoreArcNode) { tryFocus(centreEl); restoreArcNode = null; }
+      if (restoreBtnNode) {
+        if (centreEl && focusNode === restoreBtnNode) tryFocus(centreEl);
         else if (restoreCrumbEl) tryFocus(restoreCrumbEl);
-        restoreBtnId = null;
+        restoreBtnNode = null;
       }
-      if (restoreChipKey) {
+      if (restoreChipIndex >= 0) {
         var chips = detail.querySelectorAll(".hl-mark");
-        for (var ci = 0; ci < chips.length; ci++) if (chips[ci].getAttribute("data-mark") === restoreChipKey) { tryFocus(chips[ci]); break; }
-        restoreChipKey = null;
+        if (chips[restoreChipIndex]) tryFocus(chips[restoreChipIndex]);
+        restoreChipIndex = -1;
       }
       liveEl.textContent = focusNode._label + " " + fmtPct(root._total ? focusNode._total / root._total : 0);
     }
@@ -478,7 +505,7 @@
               esc(kid._label + " — " + (mm || strings.markNone)) + "' title='" + esc(mm || strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
           }
-          html += "<li><span>" + chip + (kid.img ? "<button type='button' class='hl-thumbbtn' data-quick='" + esc(kid._id) + "' aria-label='" + esc(strings.quickView + strings.colon + kid._label) + "'><img class='hl-thumb' src='" + esc(kid.img) + "' alt=''></button>" : "") + "<button type='button' data-focus='" + esc(kid._id) + "'>" + esc(kid._label) + "</button></span><span>" +
+          html += "<li><span>" + chip + (kid.img ? "<button type='button' class='hl-thumbbtn' data-quick='1' aria-label='" + esc(strings.quickView + strings.colon + kid._label) + "'><img class='hl-thumb' src='" + esc(kid.img) + "' alt=''></button>" : "") + "<button type='button' data-focus='1'>" + esc(kid._label) + "</button></span><span>" +
             esc(val) + "</span></li>";
         });
         html += "</ul>";
@@ -501,26 +528,26 @@
       }
       detail.innerHTML = html;
       var btns = detail.querySelectorAll("button[data-focus]");
-      for (var i = 0; i < btns.length; i++) (function (b) {
-        b.addEventListener("click", function () { restoreBtnId = b.getAttribute("data-focus"); api.focus(restoreBtnId); });
-      })(btns[i]);
+      for (var i = 0; i < btns.length; i++) (function (b, node) {
+        b.addEventListener("click", function () { restoreBtnNode = node; setFocus(node, true); });
+      })(btns[i], kids[i]);
       var acts = detail.querySelectorAll("button[data-act]");
       for (var j = 0; j < acts.length; j++) (function (b) {
         b.addEventListener("click", function () {
-          if (b.getAttribute("data-act") === "focus") api.focus(n._id); else api.up();
+          if (b.getAttribute("data-act") === "focus") setFocus(n, true); else api.up();
         });
       })(acts[j]);
       var chips = detail.querySelectorAll("button[data-mark]");
-      for (var c = 0; c < chips.length; c++) (function (b) {
-        b.addEventListener("click", function () { cycleMark(b.getAttribute("data-mark")); });
-      })(chips[c]);
+      for (var c = 0; c < chips.length; c++) (function (b, idx) {
+        b.addEventListener("click", function () { cycleMark(b.getAttribute("data-mark"), idx); });
+      })(chips[c], c);
+      var thumbNodes = [];
+      if (n.img) thumbNodes.push(n);
+      kids.forEach(function (kid) { if (kid.img) thumbNodes.push(kid); });
       var ths = detail.querySelectorAll("[data-quick],[data-quick-self]");
-      for (var q = 0; q < ths.length; q++) (function (btn) {
-        btn.addEventListener("click", function () {
-          if (btn.getAttribute("data-quick-self")) openQuick(n, btn);
-          else openQuick(byId[btn.getAttribute("data-quick")], btn);
-        });
-      })(ths[q]);
+      for (var q = 0; q < ths.length; q++) (function (btn, node) {
+        btn.addEventListener("click", function () { openQuick(node, btn); });
+      })(ths[q], thumbNodes[q]);
       var dimgs = detail.querySelectorAll("img.hl-thumb");
       for (var di = 0; di < dimgs.length; di++) (function (im) {
         im.addEventListener("error", function () { im.style.display = "none"; });
@@ -550,14 +577,13 @@
     }
 
     var api = {
-      focus: function (id) {
-        var n = byId[String(id)]; if (!n) return api;
-        setFocus(n, true);
+      focus: function (ref) {
+        var n = resolveRef(ref); if (n) setFocus(n, true);
         return api;
       },
-      up: function () { if (focusNode._parent) api.focus(focusNode._parent._id); return api; },
-      reset: function () { return api.focus(root._id); },
-      select: function (id) { var n = byId[String(id)]; if (n) { selected = n; renderDetail(); } return api; },
+      up: function () { if (focusNode._parent) setFocus(focusNode._parent, true); return api; },
+      reset: function () { setFocus(root, true); return api; },
+      select: function (ref) { var n = resolveRef(ref); if (n) { selected = n; renderDetail(); } return api; },
       getFocus: function () { return focusNode; },
       setData: function (d) { setData(d); return api; },
       exportSVG: function () {
@@ -761,39 +787,64 @@
 
   // keifu grammar in, tree out: data { nodes, edges } exactly as
   // keifu / keifu-tui / keifu-mcp speak it. Same steel. A shared
-  // child appears once per parent; leaf value = qty path product.
+  // child appears once per parent, keeping its own id at every
+  // occurrence; leaf value = qty path product. Bad shapes throw:
+  // nothing is silently dropped.
   function fromKeifu(data) {
-    if (!data || !data.nodes || !data.edges) throw new Error("holon.fromKeifu: needs { nodes, edges }");
-    var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null);
+    if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error("holon.fromKeifu: needs { nodes, edges }");
+    var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null), seenEdge = Object.create(null);
     data.nodes.forEach(function (n) {
-      info[n.id] = { id: n.id, name: n.label || n.name || String(n.id),
-                     img: n.img, href: n.href, note: (n.meta && n.meta.note) || n.note };
+      if (!n || n.id == null || n.id === "") throw new Error("holon.fromKeifu: node without id");
+      var id = String(n.id);
+      if (has(info, id)) throw new Error("holon.fromKeifu: duplicate id \"" + id + "\"");
+      info[id] = { id: n.id, name: n.label || n.name || id,
+                   img: n.img, href: n.href, note: (n.meta && n.meta.note) || n.note };
     });
     data.edges.forEach(function (e) {
-      if (!info[e.from] || !info[e.to]) return;
-      (childrenOf[e.from] = childrenOf[e.from] || []).push({ id: e.to, qty: e.qty != null ? e.qty : 1 });
-      hasParent[e.to] = true;
+      if (!e || e.from == null || e.to == null || !has(info, String(e.from)) || !has(info, String(e.to)))
+        throw new Error("holon.fromKeifu: unknown endpoint \"" + (e && e.from) + "\" -> \"" + (e && e.to) + "\"");
+      var from = String(e.from), to = String(e.to), edgeKey = JSON.stringify([from, to]);
+      if (has(seenEdge, edgeKey)) throw new Error("holon.fromKeifu: duplicate edge \"" + from + "\" -> \"" + to + "\"");
+      seenEdge[edgeKey] = true;
+      var qty = e.qty == null ? 1 : +e.qty;
+      if (!isFinite(qty) || qty <= 0) throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\"");
+      (childrenOf[from] = childrenOf[from] || []).push({ id: to, qty: qty });
+      hasParent[to] = true;
     });
-    function build(id, acc, path) {
+    var visited = Object.create(null);
+    function build(id, acc, path, depth) {
+      if (depth > 2000) throw new Error("holon.fromKeifu: too deep");
+      if (!isFinite(acc)) throw new Error("holon.fromKeifu: bad qty (path product overflow)");
       if (path[id]) throw new Error("holon.fromKeifu: cycle detected at \"" + id + "\"");
-      path[id] = true;
+      path[id] = true; visited[id] = true;
       var base = info[id], node = { id: base.id, name: base.name }, ch = childrenOf[id] || [];
       if (base.img) node.img = base.img;
       if (base.href) node.href = base.href;
       if (base.note) node.note = base.note;
       if (!ch.length) node.value = acc;
-      else node.children = ch.map(function (c) { return build(c.id, acc * c.qty, path); });
+      else {
+        node.children = [];
+        for (var i = 0; i < ch.length; i++) node.children.push(build(ch[i].id, acc * ch[i].qty, path, depth + 1));
+      }
       delete path[id];
       return node;
     }
     var roots = Object.keys(info).filter(function (id) { return !hasParent[id]; });
     if (!roots.length) throw new Error("holon.fromKeifu: no root node (cycle?)");
-    if (roots.length === 1) return build(roots[0], 1, Object.create(null));
-    return { id: "__root__", name: "root",
-             children: roots.map(function (id) { return build(id, 1, Object.create(null)); }) };
+    var tree;
+    if (roots.length === 1) tree = build(roots[0], 1, Object.create(null), 0);
+    else {
+      var rootId = "__root__", suffix = 2;
+      while (has(info, rootId)) rootId = "__root_" + (suffix++) + "__";
+      tree = { id: rootId, name: "root",
+               children: roots.map(function (id) { return build(id, 1, Object.create(null), 1); }) };
+    }
+    var unreachable = Object.keys(info).filter(function (id) { return !visited[id]; });
+    if (unreachable.length) throw new Error("holon.fromKeifu: unreachable node \"" + unreachable[0] + "\" (cycle or disconnected component)");
+    return tree;
   }
 
-  var api = { mount: mount, fromKeifu: fromKeifu, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.6.1" };
+  var api = { mount: mount, fromKeifu: fromKeifu, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.7.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.holon = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

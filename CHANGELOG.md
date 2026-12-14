@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.7.0 — 2026-12-15
+
+The keifu grammar arrives, and shared parts keep their identity
+(review round 4, DeepSeek; every item reproduced before fixing):
+
+- **`holon.fromKeifu(data)`** takes `{ nodes, edges }` exactly as
+  keifu, keifu-tui and keifu-mcp speak it. A shared part appears
+  once under each parent — one occurrence per use — keeping its own
+  `id` at every occurrence; a leaf's value is the product of the
+  `qty`s along its path.
+- **Occurrences are told apart.** Clicking an arc, a panel row, a
+  breadcrumb or a thumbnail chooses the occurrence that was
+  clicked, even when the same `id` appears under several parents.
+  `focus("clip")` works only when the id occurs once; a shared
+  occurrence is named by path, `focus(["eng", "pst", "clip"])`.
+  `select` follows the same rule, and the URL hash already carried
+  the path. Marks belong to the logical part: marking it marks
+  every occurrence, and the decision list shows one row per
+  occurrence, same `key`, told apart by `path`.
+- **No silent data loss in the grammar.** A node without an id, a
+  duplicate node id, an edge to an unknown node, a duplicate edge,
+  a `qty` that is not a positive number, a cycle, a component that
+  never reaches a root, and a graph deeper than 2,000 levels all
+  throw an error naming the culprit, instead of quietly dropping
+  or rewriting data.
+- The caller's `marks` object is now actually updated in place, as
+  documented.
+- README (English and Japanese): the keifu-family lockup and live
+  demo links at the top, `fromKeifu` in the API table with its
+  semantics stated, and the full test list. Package description
+  and keywords now carry the family name.
+
+The grammar and the occurrence identity grow the core file to
+44.1 KB raw / 12.7 KB gzipped (zlib). The gzip budget is revised
+from 11 KB to 13 KB for this release; correctness of shared-part
+identity is worth more than shaving the file back under the old line.
+
 ## 0.6.1 — 2026-12-09
 
 Pre-release review fixes (Claude Sonnet on the README and release

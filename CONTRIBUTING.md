@@ -23,13 +23,18 @@ that one sentence.
 1. Fork the repository and work on a topic branch.
 2. Keep the change small: one topic per pull request.
 3. In the description, say what changed, why, and how you verified
-   it. There is no build step — run `tests/check_import.mjs` and
-   open `demo.html` in a browser and check focus / up / reset.
+   it. There is no build step — run the Node checks
+   (`tests/check_*.mjs`), the browser checks (`tests/check_*.py`,
+   Python + Playwright), and open `demo.html` in a browser and
+   check focus / up / reset.
 4. holon is dependency-zero and single-file by design. Pull
    requests that add a runtime dependency, or split the library
    into modules, will not be accepted.
-5. Size is a feature: holon has a gzip budget (10 KB). If a change
-   grows the file, say so in the description and why it is worth it.
+5. Size is a feature. The gzip budget is 13 KB (zlib). If a change
+   grows `holon.js`, report the raw and gzipped sizes before and
+   after in the description, and say why the growth is worth it.
+   The maintainer decides whether the new size is accepted; the
+   README always states the measured size, never a hoped-for one.
 
 ## AI-assisted contributions
 
