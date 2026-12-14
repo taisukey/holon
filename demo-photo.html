@@ -22,7 +22,7 @@
   中心の写真・一覧のサムネイル・「すぐ見る」（拡大写真＋部品ページのボタン）になります。
   写真の出典は demo-img/CREDITS.md にまとめています。</p>
   <p class="lead">サンプルデータ：<a href="sample-bom.csv" download>sample-bom.csv</a>／<a href="sample-bom.json" download>sample-bom.json</a>（切り替えとダウンロードは <a href="playground.html">Playground</a> にもあります）</p>
-  <p class="lead" style="font-size:12px">写真：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）。詳細は demo-img/CREDITS.md を参照してください。</p>
+  <p class="lead" style="font-size:12px">写真：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）／シリンダー・ヘッド — Public domain（Kallemax）／ピストンピン — Simiprof, CC0／サークリップ — Hannes Grobe, CC BY-SA 2.5／ケース — Sean Steven Philipp, CC BY-SA 3.0。詳細は demo-img/CREDITS.md を参照してください。</p>
   <p class="lead">keifu 一家 · 潜って調べる — 全体の構成を一瞥するのは <a href="https://github.com/taisukey/ohgi">ohgi</a>、複数の親を持つ系譜は <a href="https://github.com/taisukey/keifu">keifu</a> の席です。</p>
   <div id="stage"></div>
   <h2 style="font-size:15px;margin-top:28px">読み込んだ CSV</h2>
@@ -34,17 +34,17 @@
   var csv = document.getElementById("csv").textContent =
     "id,parent,name,value,img,href,note\n" +
     "engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）\n" +
-    "cylinder,engine,シリンダー,,,,\n" +
+    "cylinder,engine,シリンダー,,demo-img/cylinder.jpg,,\n" +
     "piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）\n" +
     "ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング\n" +
-    "pin,piston,ピストンピン,1,,#part-pin,\n" +
-    "circlip,piston,サークリップ,2,,#part-circlip,\n" +
+    "pin,piston,ピストンピン,1,demo-img/pin.jpg,#part-pin,\n" +
+    "circlip,piston,サークリップ,2,demo-img/circlip.jpg,#part-circlip,\n" +
     "gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,\n" +
-    "head,engine,ヘッド,3,,#part-head,\n" +
+    "head,engine,ヘッド,3,demo-img/head.jpg,#part-head,\n" +
     "crank,engine,クランク,,demo-img/crank.jpg,#part-crank,\n" +
     "conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,\n" +
     "bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,\n" +
-    "case,engine,ケース,4,,#part-case,\n";
+    "case,engine,ケース,4,demo-img/case.jpg,#part-case,\n";
   holon.mount(document.getElementById("stage"), holon.fromCSV(csv), { strings: holon.jaStrings, marks: {} });
 </script>
 </body>

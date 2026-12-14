@@ -36,17 +36,17 @@
 <script>
   var ENGINE_CSV = "id,parent,name,value,img,href,note\n" +
     "engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）\n" +
-    "cylinder,engine,シリンダー,,,,\n" +
+    "cylinder,engine,シリンダー,,demo-img/cylinder.jpg,,\n" +
     "piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）\n" +
     "ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング\n" +
-    "pin,piston,ピストンピン,1,,#part-pin,\n" +
-    "circlip,piston,サークリップ,2,,#part-circlip,\n" +
+    "pin,piston,ピストンピン,1,demo-img/pin.jpg,#part-pin,\n" +
+    "circlip,piston,サークリップ,2,demo-img/circlip.jpg,#part-circlip,\n" +
     "gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,\n" +
-    "head,engine,ヘッド,3,,#part-head,\n" +
+    "head,engine,ヘッド,3,demo-img/head.jpg,#part-head,\n" +
     "crank,engine,クランク,,demo-img/crank.jpg,#part-crank,\n" +
     "conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,\n" +
     "bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,\n" +
-    "case,engine,ケース,4,,#part-case,\n";
+    "case,engine,ケース,4,demo-img/case.jpg,#part-case,\n";
   var BIKE_CSV = null; // filled from the same text as sample-bicycle.csv below
   BIKE_CSV = "id,parent,name,value,img,href,note\n" +
     "bike,,自転車,,,,\nframe,bike,車体,,,,\nfrm,frame,フレーム,1,,,\nfork,frame,フロントフォーク,1,,,\n" +

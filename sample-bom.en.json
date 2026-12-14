@@ -22,13 +22,15 @@
               "id": "pin",
               "name": "Piston pin",
               "value": 1,
-              "href": "#part-pin"
+              "href": "#part-pin",
+              "img": "demo-img/pin.jpg"
             },
             {
               "id": "circlip",
               "name": "Circlip",
               "value": 2,
-              "href": "#part-circlip"
+              "href": "#part-circlip",
+              "img": "demo-img/circlip.jpg"
             }
           ],
           "img": "demo-img/piston.jpg",
@@ -42,13 +44,15 @@
           "img": "demo-img/gasket.jpg",
           "href": "#part-gasket"
         }
-      ]
+      ],
+      "img": "demo-img/cylinder.jpg"
     },
     {
       "id": "head",
       "name": "Head",
       "value": 3,
-      "href": "#part-head"
+      "href": "#part-head",
+      "img": "demo-img/head.jpg"
     },
     {
       "id": "crank",
@@ -76,7 +80,8 @@
       "id": "case",
       "name": "Case",
       "value": 4,
-      "href": "#part-case"
+      "href": "#part-case",
+      "img": "demo-img/case.jpg"
     }
   ],
   "img": "demo-img/engine.jpg",
