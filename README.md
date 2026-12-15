@@ -1,5 +1,7 @@
 [English](README.md) · [日本語](README.ja.md)
 
+[← Studio Tico](https://taisukey.github.io/)
+
 <p align="center"><img src="logo-proto/E3_wordmark.svg" width="320" alt="holon — every part is a whole"></p>
 
 # holon
