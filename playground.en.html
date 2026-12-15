@@ -25,10 +25,14 @@
   <div class="row" role="group" aria-label="Dataset">
     <button type="button" id="ds-engine" aria-pressed="true">Engine BOM (with photos)</button>
     <button type="button" id="ds-bike" aria-pressed="false">Bicycle</button>
+    <button type="button" id="ds-washer" aria-pressed="false">Washing machine</button>
+    <button type="button" id="ds-chair" aria-pressed="false">Chair</button>
+    <button type="button" id="ds-sensor" aria-pressed="false">IoT sensor</button>
     <span class="sp"></span>
     <button type="button" id="dl-csv">Download CSV</button>
     <button type="button" id="dl-json">Download JSON</button>
   </div>
+  <p class="lead" id="ds-question"></p>
   <div id="stage"></div>
 </main>
 <script src="./holon.js"></script>
@@ -79,15 +83,24 @@
     "seat,bike,Seat,,,,\n" +
     "saddle,seat,Saddle,1,,,\n" +
     "post,seat,Seat post,1,,,\n";
+  var WASHER_CSV = "id,parent,name,value,img,href,note\nwasher,,Washing machine,,,,Prototype data. Values are part counts\ncabinet,washer,Cabinet,,,,\nbody,cabinet,Body case,1,,,\nlid,cabinet,Lid,1,,,\npanel,cabinet,Control panel,1,,,\ntub,washer,Tub assembly,,,,\nouter_tub,tub,Outer tub,1,,,\ninner_tub,tub,Inner tub,1,,,\npulsator,tub,Pulsator,1,,,\nbalance_ring,tub,Balance ring,1,,,\ndrive,washer,Drive,,,,\nmotor,drive,Motor,1,,,\nbelt,drive,Belt,1,,,\nclutch,drive,Clutch,1,,,\ndamper,drive,Dampers,4,,,\nwater,washer,Water system,,,,\ninlet_valve,water,Inlet valve,1,,,\ndrain_pump,water,Drain pump,1,,,\nhose,water,Hoses,3,,,\nfilter,water,Lint filter,1,,,\nelectric,washer,Electrics,,,,\nmain_board,electric,Main board,1,,,\nharness,electric,Wire harness,1,,,\nsensor,electric,Water-level sensor,1,,,\nswitch,electric,Lid switch,1,,,\nscrews,washer,Screws,24,,,\n";
+  var CHAIR_CSV = "id,parent,name,value,img,href,note\nchair,,Chair,,,,Prototype data. Values are part counts\nframe,chair,Frame,,,,\nfront_leg,frame,Front legs,2,,,\nrear_leg,frame,Rear legs with back posts,2,,,\nside_rail,frame,Side rails,2,,,\nfront_rail,frame,Front rail,1,,,\nstretcher,frame,Stretchers,3,,,\nseat,chair,Seat,,,,\nseat_board,seat,Seat board,1,,,\ncushion,seat,Cushion,1,,,\nfabric,seat,Upholstery fabric,1,,,\nback,chair,Backrest,,,,\ntop_rail,back,Top rail,1,,,\nslat,back,Back slats,3,,,\nhardware,chair,Hardware,,,,\nbolt,hardware,Bolts,8,,,\nscrew,hardware,Wood screws,16,,,\nglide,hardware,Floor glides,4,,,\nfinish,chair,Finish,,,,\noil,finish,Oil finish,1,,,\nfelt,finish,Felt pads,4,,,\n";
+  var SENSOR_CSV = "id,parent,name,value,img,href,note\ndevice,,IoT sensor,,,,Prototype data. Values are part counts\nboard,device,Board,,,,\npcb,board,PCB,1,,,\nmcu,board,Microcontroller,1,,,\nradio,board,Radio module,1,,,\ntemp_sensor,board,Temperature/humidity sensor,1,,,\npassive,board,Resistors and capacitors,32,,,\npower,device,Power,,,,\nbattery,power,Battery,1,,,\nholder,power,Battery holder,1,,,\nregulator,power,Voltage regulator,1,,,\nenclosure,device,Enclosure,,,,\ncase_top,enclosure,Top case,1,,,\ncase_bottom,enclosure,Bottom case,1,,,\ngasket,enclosure,Waterproof gasket,1,,,\nscrew,enclosure,Screws,4,,,\nsoftware,device,Software,,,,\nfirmware,software,Firmware,1,,,\nbootloader,software,Bootloader,1,,,\nconfig,software,Configuration data,1,,,\n";
   var DATA = {
     engine: { csv: ENGINE_CSV, file: "sample-bom.en" },
-    bike: { csv: BIKE_CSV, file: "sample-bicycle.en" }
+    bike: { csv: BIKE_CSV, file: "sample-bicycle.en" },
+    sensor: { csv: SENSOR_CSV, file: "sample-sensor.en", q: "Question: are most parts the tiny ones on the board?" },
+    chair: { csv: CHAIR_CSV, file: "sample-chair.en", q: "Question: how much of a chair is hardware?" },
+    washer: { csv: WASHER_CSV, file: "sample-washer.en", q: "Question: do the screws outnumber the machine?" }
   };
   var current = "engine", handle = null;
   function show(key) {
     current = key;
     document.getElementById("ds-engine").setAttribute("aria-pressed", key === "engine" ? "true" : "false");
-    document.getElementById("ds-bike").setAttribute("aria-pressed", key === "bike" ? "true" : "false");
+    ["engine","bike","washer","chair","sensor"].forEach(function (k) {
+      document.getElementById("ds-" + k).setAttribute("aria-pressed", key === k ? "true" : "false");
+    });
+    document.getElementById("ds-question").textContent = DATA[key].q || "";
     if (handle) handle.destroy();
     handle = holon.mount(document.getElementById("stage"), holon.fromCSV(DATA[key].csv),
       { marks: {}, hash: false });
@@ -102,6 +115,9 @@
   }
   document.getElementById("ds-engine").addEventListener("click", function () { show("engine"); });
   document.getElementById("ds-bike").addEventListener("click", function () { show("bike"); });
+  document.getElementById("ds-washer").addEventListener("click", function () { show("washer"); });
+  document.getElementById("ds-chair").addEventListener("click", function () { show("chair"); });
+  document.getElementById("ds-sensor").addEventListener("click", function () { show("sensor"); });
   document.getElementById("dl-csv").addEventListener("click", function () {
     download(DATA[current].file + ".csv", DATA[current].csv, "text/csv");
   });

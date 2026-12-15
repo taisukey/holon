@@ -25,10 +25,14 @@
   <div class="row" role="group" aria-label="データセット">
     <button type="button" id="ds-engine" aria-pressed="true">エンジン BOM（写真つき）</button>
     <button type="button" id="ds-bike" aria-pressed="false">自転車</button>
+    <button type="button" id="ds-washer" aria-pressed="false">洗濯機（家電）</button>
+    <button type="button" id="ds-chair" aria-pressed="false">椅子（家具）</button>
+    <button type="button" id="ds-sensor" aria-pressed="false">IoTセンサー</button>
     <span class="sp"></span>
     <button type="button" id="dl-csv">CSV をダウンロード</button>
     <button type="button" id="dl-json">JSON をダウンロード</button>
   </div>
+  <p class="lead" id="ds-question"></p>
   <div id="stage"></div>
 </main>
 <script src="./holon.js"></script>
@@ -56,15 +60,24 @@
     "brake,bike,ブレーキ,,,,\nlever,brake,ブレーキレバー,2,,,\ncaliper,brake,キャリパー,2,,,\npad,brake,ブレーキパッド,4,,,\n" +
     "cockpit,bike,ハンドルまわり,,,,\nbar,cockpit,ハンドルバー,1,,,\nstem,cockpit,ステム,1,,,\ngrip,cockpit,グリップ,2,,,\n" +
     "seat,bike,座席,,,,\nsaddle,seat,サドル,1,,,\npost,seat,シートポスト,1,,,\n";
+  var WASHER_CSV = "id,parent,name,value,img,href,note\nwasher,,洗濯機,,,,試作データ。値は点数です\ncabinet,washer,筐体,,,,\nbody,cabinet,本体ケース,1,,,\nlid,cabinet,蓋,1,,,\npanel,cabinet,操作パネル,1,,,\ntub,washer,洗濯槽まわり,,,,\nouter_tub,tub,外槽,1,,,\ninner_tub,tub,内槽（脱水槽）,1,,,\npulsator,tub,パルセーター,1,,,\nbalance_ring,tub,バランスリング,1,,,\ndrive,washer,駆動系,,,,\nmotor,drive,モーター,1,,,\nbelt,drive,ベルト,1,,,\nclutch,drive,クラッチ,1,,,\ndamper,drive,防振ダンパー,4,,,\nwater,washer,水まわり,,,,\ninlet_valve,water,給水弁,1,,,\ndrain_pump,water,排水ポンプ,1,,,\nhose,water,ホース,3,,,\nfilter,water,糸くずフィルター,1,,,\nelectric,washer,電装,,,,\nmain_board,electric,メイン基板,1,,,\nharness,electric,ワイヤーハーネス,1,,,\nsensor,electric,水位センサー,1,,,\nswitch,electric,蓋スイッチ,1,,,\nscrews,washer,ねじ類,24,,,\n";
+  var CHAIR_CSV = "id,parent,name,value,img,href,note\nchair,,椅子,,,,試作データ。値は点数です\nframe,chair,骨組み,,,,\nfront_leg,frame,前脚,2,,,\nrear_leg,frame,後脚（背もたれ一体）,2,,,\nside_rail,frame,幕板（横）,2,,,\nfront_rail,frame,幕板（前）,1,,,\nstretcher,frame,貫（ぬき）,3,,,\nseat,chair,座面,,,,\nseat_board,seat,座板,1,,,\ncushion,seat,クッション,1,,,\nfabric,seat,張り地,1,,,\nback,chair,背もたれ,,,,\ntop_rail,back,笠木,1,,,\nslat,back,背板,3,,,\nhardware,chair,金具,,,,\nbolt,hardware,ボルト,8,,,\nscrew,hardware,木ねじ,16,,,\nglide,hardware,脚先キャップ,4,,,\nfinish,chair,仕上げ,,,,\noil,finish,オイル塗装,1,,,\nfelt,finish,フェルトパッド,4,,,\n";
+  var SENSOR_CSV = "id,parent,name,value,img,href,note\ndevice,,IoTセンサー,,,,試作データ。値は点数です\nboard,device,基板まわり,,,,\npcb,board,プリント基板,1,,,\nmcu,board,マイコン,1,,,\nradio,board,無線モジュール,1,,,\ntemp_sensor,board,温湿度センサー,1,,,\npassive,board,抵抗・コンデンサ類,32,,,\npower,device,電源,,,,\nbattery,power,電池,1,,,\nholder,power,電池ホルダー,1,,,\nregulator,power,電源IC,1,,,\nenclosure,device,筐体,,,,\ncase_top,enclosure,上ケース,1,,,\ncase_bottom,enclosure,下ケース,1,,,\ngasket,enclosure,防水パッキン,1,,,\nscrew,enclosure,ねじ,4,,,\nsoftware,device,ソフトウェア,,,,\nfirmware,software,ファームウェア,1,,,\nbootloader,software,ブートローダー,1,,,\nconfig,software,設定データ,1,,,\n";
   var DATA = {
     engine: { csv: ENGINE_CSV, file: "sample-bom" },
-    bike: { csv: BIKE_CSV, file: "sample-bicycle" }
+    bike: { csv: BIKE_CSV, file: "sample-bicycle" },
+    sensor: { csv: SENSOR_CSV, file: "sample-sensor", q: "問い：部品点数の大半は、基板の上の小さな部品か。" },
+    chair: { csv: CHAIR_CSV, file: "sample-chair", q: "問い：金具は何点あって、全体の何割か。" },
+    washer: { csv: WASHER_CSV, file: "sample-washer", q: "問い：点数の大半を占めるのは、機械か、ねじか。" }
   };
   var current = "engine", handle = null;
   function show(key) {
     current = key;
     document.getElementById("ds-engine").setAttribute("aria-pressed", key === "engine" ? "true" : "false");
-    document.getElementById("ds-bike").setAttribute("aria-pressed", key === "bike" ? "true" : "false");
+    ["engine","bike","washer","chair","sensor"].forEach(function (k) {
+      document.getElementById("ds-" + k).setAttribute("aria-pressed", key === k ? "true" : "false");
+    });
+    document.getElementById("ds-question").textContent = DATA[key].q || "";
     if (handle) handle.destroy();
     handle = holon.mount(document.getElementById("stage"), holon.fromCSV(DATA[key].csv),
       { strings: holon.jaStrings, marks: {}, hash: false });
@@ -79,6 +92,9 @@
   }
   document.getElementById("ds-engine").addEventListener("click", function () { show("engine"); });
   document.getElementById("ds-bike").addEventListener("click", function () { show("bike"); });
+  document.getElementById("ds-washer").addEventListener("click", function () { show("washer"); });
+  document.getElementById("ds-chair").addEventListener("click", function () { show("chair"); });
+  document.getElementById("ds-sensor").addEventListener("click", function () { show("sensor"); });
   document.getElementById("dl-csv").addEventListener("click", function () {
     download(DATA[current].file + ".csv", DATA[current].csv, "text/csv");
   });
