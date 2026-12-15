@@ -19,3 +19,4 @@ jobs:
           node tests/check_marks.mjs
           node tests/check_fixes.mjs
           node tests/check_fromkeifu.mjs
+          node tests/check_conformance.mjs

@@ -77,13 +77,22 @@ assert.throws(
     edges: [{ from: "x", to: "y" }, { from: "y", to: "x" }]
   }),
   /unreachable node "x"/, "disconnected cycle");
-assert.throws(
-  () => H.fromKeifu({
+/* core semantics (conformance fixture): duplicate edges are kept
+   as written and each one counts; qty zero is allowed. */
+{
+  const t = H.fromKeifu({
     nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
     edges: [{ from: "a", to: "b", qty: 2 }, { from: "a", to: "b", qty: 3 }]
-  }),
-  /duplicate edge "a" -> "b"/, "duplicate edge");
-for (const qty of [0, -2, "two", Infinity, NaN]) {
+  });
+  assert.equal(t.children.length, 2, "duplicate edge kept twice");
+  assert.equal(t.children[0].value + t.children[1].value, 5, "each duplicate counts");
+  const z = H.fromKeifu({
+    nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
+    edges: [{ from: "a", to: "b", qty: 0 }]
+  });
+  assert.equal(z.children[0].value, 0, "qty zero allowed");
+}
+for (const qty of [-2, "two", Infinity, NaN]) {
   assert.throws(
     () => H.fromKeifu({
       nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }],

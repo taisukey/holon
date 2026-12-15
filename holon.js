@@ -843,7 +843,8 @@
   // nothing is silently dropped.
   function fromKeifu(data) {
     if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error("holon.fromKeifu: needs { nodes, edges }");
-    var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null), seenEdge = Object.create(null);
+    if (data.grammar != null && data.grammar !== 1) throw new Error("holon.fromKeifu: unsupported grammar " + data.grammar + " (this build speaks grammar 1)");
+    var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null);
     data.nodes.forEach(function (n) {
       if (!n || n.id == null || n.id === "") throw new Error("holon.fromKeifu: node without id");
       var id = String(n.id);
@@ -854,12 +855,13 @@
     data.edges.forEach(function (e) {
       if (!e || e.from == null || e.to == null || !has(info, String(e.from)) || !has(info, String(e.to)))
         throw new Error("holon.fromKeifu: unknown endpoint \"" + (e && e.from) + "\" -> \"" + (e && e.to) + "\"");
-      var from = String(e.from), to = String(e.to), edgeKey = JSON.stringify([from, to]);
-      if (has(seenEdge, edgeKey)) throw new Error("holon.fromKeifu: duplicate edge \"" + from + "\" -> \"" + to + "\"");
-      seenEdge[edgeKey] = true;
+      var from = String(e.from), to = String(e.to);
+      /* duplicate edges are kept as written and each one counts
+         (core semantics, conformance fixture ok-duplicate-edge) */
       var qty;
-      try { qty = e.qty == null ? 1 : leafValue(e.qty); } catch (err) { qty = 0; }
-      if (!isFinite(qty) || qty <= 0) throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\"");
+      try { qty = e.qty == null ? 1 : leafValue(e.qty); }
+      catch (err) { throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\""); }
+      if (!isFinite(qty) || qty < 0) throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\"");
       (childrenOf[from] = childrenOf[from] || []).push({ id: to, qty: qty });
       hasParent[to] = true;
     });
