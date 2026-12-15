@@ -148,7 +148,7 @@ holon.mount(el, tree);
 
 辿るのは `http:`、`https:` と相対リンクだけで、それ以外のスキームの `href` は無視します。読み込めなかった写真は、壊れた形で出さずに隠します。
 
-[写真デモ](https://taisukey.github.io/holon/demo-photo.html) が `sample-bom.csv` と Wikimedia Commons の写真でこの形を示しています（出典は `demo-img/CREDITS.md` と、ページ自体にも記しています）。[Playground](https://taisukey.github.io/holon/playground.html) ではエンジン BOM と自転車のサンプルを切り替えられ、表示中のデータを CSV／JSON でダウンロードできます。
+[写真デモ](https://taisukey.github.io/holon/demo-photo.html) が `sample-bom.csv` と 出典つきの写真でこの形を示しています（出典は `demo-img/CREDITS.md` と、ページ自体にも記しています）。[Playground](https://taisukey.github.io/holon/playground.html) ではエンジン BOM、自転車、洗濯機、椅子、IoTセンサーのサンプルを切り替えられ、表示中のデータを CSV／JSON でダウンロードできます。
 
 ## API
 
@@ -203,7 +203,7 @@ holon.mount(el, tree);
 
 ## 実測（約束ではなく数字です）
 
-10,101 ノードのカタログは約20ミリ秒で描けます。表と測り方は [docs/measured.md](docs/measured.md) にあります。
+10,101 ノードのカタログは約20ミリ秒でマウントでき、フォーカスの移動は数ミリ秒です。表と測り方は [docs/measured.md](docs/measured.md) にあります。
 
 ## テスト
 
@@ -229,7 +229,7 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 - [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
-- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP、エージェントが系譜へ質問するため
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — AI ツールが系譜を問い合わせるため（Model Context Protocol）
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - holon — どの部分も全体になれる木の探索 （この repo）
 

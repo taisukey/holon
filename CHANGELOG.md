@@ -2,7 +2,7 @@
 
 ## 0.7.4 — 2026-12-15
 
-- Muse 10-loop inspection fixes: CSV rows with extra cells and
+- Ten-loop inspection fixes: CSV rows with extra cells and
   duplicate mapped header columns throw instead of being silently
   dropped; `diffTrees`/`decisionList` reject a missing tree by
   name; a destroyed handle no longer resurrects the chart; mark
@@ -20,7 +20,7 @@
 
 ## 0.7.3 — 2026-12-15
 
-- DS review 5 fixes: rows without an id throw instead of being
+- Review fixes: rows without an id throw instead of being
   silently dropped; `href` values have ASCII control characters
   stripped before the scheme check, closing a `java\nscript:`
   sanitizer bypass; `select()` fires `onSelect`; a changed leaf
@@ -57,7 +57,7 @@
 ## 0.7.0 — 2026-12-15
 
 The keifu grammar arrives, and shared parts keep their identity
-(review round 4, DeepSeek; every item reproduced before fixing):
+(review round 4; every item reproduced before fixing):
 
 - **`holon.fromKeifu(data)`** takes `{ nodes, edges }` exactly as
   keifu, keifu-tui and keifu-mcp speak it. A shared part appears
@@ -93,8 +93,8 @@ identity is worth more than shaving the file back under the old line.
 
 ## 0.6.1 — 2026-12-09
 
-Pre-release review fixes (Claude Sonnet on the README and release
-surface, DeepSeek on the code; every item reproduced before fixing):
+Pre-release review fixes (README and release surface,
+and code; every item reproduced before fixing):
 
 - Quick view accessibility: thumbnails are now buttons (keyboard
   and assistive technology can open them), the quick view is a
@@ -140,7 +140,7 @@ The photo layer grows the core file to 11.0 KB gzipped.
 
 ## 0.5.4 — 2026-12-07
 
-Review round 2 (DeepSeek) leftovers, each reproduced before fixing:
+Review round 2 leftovers, each reproduced before fixing:
 
 - Arc labels in a diff view now use the drawn denominator (the sum of
   the siblings as drawn). A removed branch larger than the whole new
@@ -163,7 +163,7 @@ Review round 2 (DeepSeek) leftovers, each reproduced before fixing:
 
 ## 0.5.3 — 2026-12-07
 
-Second external review round (Sonnet, plus fixes verified locally):
+Second external review round (fixes verified locally):
 
 - **CSV headers, round two.** The 0.5.1 header fix had its own
   silent-loss cases: a `weight` column the detector knew but the
@@ -222,7 +222,7 @@ budget, with little headroom left.
 
 ## 0.5.1 — 2026-12-07
 
-Fixes from an external review round (Sonnet, via Claude Desktop;
+Fixes from an external review round (
 every major finding was reproduced before fixing):
 
 - `esc()` now escapes single quotes — a part id containing `'`

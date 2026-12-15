@@ -209,8 +209,9 @@ The [live photo demo](https://taisukey.github.io/holon/demo-photo.en.html)
 shows this with `sample-bom.en.csv` and credited photos
 (credits in `demo-img/CREDITS.md`, and on the page itself). The
 [playground](https://taisukey.github.io/holon/playground.en.html)
-switches between the engine BOM and a bicycle sample, and downloads
-the current dataset as CSV or JSON.
+switches between sample datasets — engine BOM, bicycle, washing
+machine, chair, IoT sensor — and downloads the current dataset as
+CSV or JSON.
 
 ## API
 
@@ -305,7 +306,7 @@ One grammar, a renderer for each role:
 - [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D, to look at
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
-- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP, for agents to ask the lineage
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — for AI tools to query the lineage (Model Context Protocol)
 - [ohgi](https://github.com/taisukey/ohgi) — sunburst / icicle views of the same trees
 - holon — tree exploration where every part can become the whole (this repo)
 
