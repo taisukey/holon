@@ -42,6 +42,9 @@ import holon from "@taisukey/holon";      // ESM（デフォルト相互運用�
 
 `holon.js` を自分のプロジェクトへコピーする形でも使えます。ファイル1つで、ライセンスは MIT です。手書きの TypeScript 型定義 `holon.d.ts` も同梱しています。
 
+**コーディングエージェント向け:** スキルを同梱しています。`npx skills add taisukey/holon`
+で、行データ／CSV／keifu 入力、共有部品の扱い、やらない事をエージェントへ教えられます。
+
 ## 使い方
 
 ```html

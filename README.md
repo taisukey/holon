@@ -57,6 +57,10 @@ import holon from "@taisukey/holon";      // ESM (default interop)
 Or copy `holon.js` into your project — it is one file, MIT licensed.
 Handwritten TypeScript declarations ship as `holon.d.ts`.
 
+**For coding agents:** a skill is included — `npx skills add taisukey/holon`
+teaches your agent the rows/CSV/keifu inputs, shared-part occurrences, and
+the non-features, so it writes holon data without guessing.
+
 ## Use
 
 ```html
