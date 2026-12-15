@@ -1,20 +1,17 @@
-/* holon — every part is a whole. Zero-dependency, single-file
-   sunburst; any node can be focused and re-treated as the whole.
-   holon.mount(el, tree, opts) -> { focus, up, reset, select,
-   getFocus, setData, exportSVG, destroy }. ES5-style on purpose. */
+/* holon — every part is a whole. Zero-dependency single-file
+   sunburst; any node can be focused as the whole. ES5 on purpose. */
 (function (global) {
   "use strict";
 
-    var NS = "http://www.w3.org/2000/svg";
+  var NS = "http://www.w3.org/2000/svg";
   var MARK_GLYPH = { flag: "？", decided: "✓", rejected: "×" };
   function mkEl(tag) { return document.createElement(tag); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-  function glyphOf(m) { return (m === "flag" || m === "decided" || m === "rejected") ? MARK_GLYPH[m] : null; } // no inherited keys
+  function glyphOf(m) { return typeof m === "string" && has(MARK_GLYPH, m) ? MARK_GLYPH[m] : null; } // own keys only
   var MARK_ORDER = [null, "flag", "decided", "rejected"];
   var MARK_STRING = { flag: "markFlag", decided: "markDecided", rejected: "markRejected" };
-  var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
-                         "#7a6a9a", "#4f7d74", "#9a5a3c", "#5c6b8a"];
-  var DEFAULT_STRINGS = {
+  var PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472", "#7a6a9a", "#4f7d74", "#9a5a3c", "#5c6b8a"];
+  var STRINGS = {
     reset: "Back to the whole",
     upHint: "Press the centre to step out",
     shareOfWhole: "{pct} of the current whole",
@@ -44,9 +41,10 @@
     s.textContent = [
       ".hl{position:relative;font-size:13px;line-height:1.55;color:var(--hl-fg,#151516);font-family:var(--hl-font,system-ui,sans-serif)}",
       ".hl *{box-sizing:border-box}",
+      ".hl button{font:inherit;cursor:pointer}",
       ".hl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}",
       ".hl-crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1}",
-      ".hl-crumbs button,.hl-bar>button,.hl-actions button{font:inherit;padding:4px 10px;border:1px solid var(--hl-border,#15151633);border-radius:99px;background:transparent;color:inherit;cursor:pointer}",
+      ".hl-crumbs button,.hl-bar>button,.hl-actions button{padding:4px 10px;border:1px solid var(--hl-border,#15151633);border-radius:99px;background:transparent;color:inherit}",
       ".hl-crumbs button[aria-current='true']{background:var(--hl-fg,#151516);color:var(--hl-bg,#f7f7f8);border-color:transparent}",
       ".hl svg{display:block;margin:0 auto;max-width:100%;height:auto}",
       ".hl-arc{cursor:pointer;stroke:var(--hl-bg,#f7f7f8);stroke-width:1.5}",
@@ -56,36 +54,35 @@
       ".hl-centre text{fill:#f7f7f8;text-anchor:middle;pointer-events:none}",
       ".hl-sr{position:absolute;width:1px;height:1px;overflow:hidden}",
       ".hl-thumb{width:28px;height:28px;border-radius:7px;vertical-align:-9px;margin-right:7px;border:1px solid var(--hl-border,#15151622);object-fit:cover}",
-      ".hl-thumbbtn{padding:0;border:0;background:none;cursor:pointer;font:inherit}",
-      ".hl-note{margin:2px 0 0;color:var(--hl-muted,#55555c)}",
+      ".hl-thumbbtn{padding:0;border:0;background:none}",
       ".hl-quick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f7f7f8cc;z-index:5}",
       ".hl-qcard{background:#fff;border:1px solid var(--hl-border,#15151633);border-radius:14px;padding:16px;width:280px;box-shadow:0 10px 32px #15151630}",
-      ".hl-qcard img{width:100%;height:180px;object-fit:contain;border:1px solid var(--hl-border,#15151633);border-radius:9px;background:#f7f7f8;padding:8px;box-sizing:border-box}",
+      ".hl-qcard img{width:100%;height:180px;object-fit:contain;border:1px solid var(--hl-border,#15151633);border-radius:9px;background:#f7f7f8;padding:8px}",
       ".hl-qcard h4{margin:10px 0 4px;font-size:15px}",
       ".hl-qcard p{margin:2px 0;color:var(--hl-muted,#55555c);font-size:12.5px}",
       ".hl-qrow{display:flex;gap:8px;margin-top:12px}",
       ".hl-qbtn{flex:1;text-align:center;font:inherit;padding:7px 10px;border-radius:99px;background:var(--hl-fg,#151516);color:var(--hl-bg,#f7f7f8);text-decoration:none;border:none;cursor:pointer}",
-      ".hl-qclose{font:inherit;padding:7px 12px;border-radius:99px;background:transparent;border:1px solid var(--hl-border,#15151633);cursor:pointer;color:inherit}",
+      ".hl-qclose{padding:7px 12px;border-radius:99px;background:transparent;border:1px solid var(--hl-border,#15151633);color:inherit}",
       ".hl-detail{border-top:1px solid var(--hl-border,#15151622);margin-top:10px;padding-top:10px}",
       ".hl-detail h3{margin:0 0 4px;font-size:15px}",
       ".hl-pareto,.hl-diffsum{font-weight:600;color:var(--hl-fg,#151516)!important}",
       ".hl-gone{stroke-dasharray:4 3}",
-      ".hl-mark{font:inherit;background:none;border:1px solid var(--hl-border,#15151633);border-radius:99px;min-width:22px;height:22px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}",
+      ".hl-mark{background:none;border:1px solid var(--hl-border,#15151633);border-radius:99px;min-width:22px;height:22px;line-height:1;color:inherit;padding:0 4px}",
       ".hl-mark[data-m='flag']{color:#e8481f;border-color:#e8481f}",
       ".hl-mark[data-m='rejected']{color:#8a8a90}",
       ".hl-marks{border-top:1px solid var(--hl-border,#15151622);margin-top:10px;padding-top:8px}",
       ".hl-marks li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}",
-      ".hl-detail p{margin:2px 0;color:var(--hl-muted,#55555c)}",
+      ".hl-note,.hl-detail p{margin:2px 0;color:var(--hl-muted,#55555c)}",
       ".hl-detail ul,.hl-marks ul{margin:6px 0 0;padding:0;list-style:none}",
       ".hl-detail li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--hl-border,#15151614)}",
-      ".hl-detail li button{font:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0;text-align:left}",
+      ".hl-detail li button{background:none;border:none;color:inherit;padding:0;text-align:left}",
       ".hl-actions{display:flex;gap:6px;margin-top:8px}"
     ].join("");
     document.head.appendChild(s);
   }
 
   function fmtPct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + "%"; }
-  function tooDeep(n, d) { // the passes below are recursive
+  function tooDeep(n, d) { // guards the recursive passes
     if (!n || d > 2000) return d > 2000;
     var ks = n.children || [];
     for (var i = 0; i < ks.length; i++) if (tooDeep(ks[i], d + 1)) return true;
@@ -117,33 +114,32 @@
     opts = opts || {};
     injectCSS();
     var strings = {};
-    for (var k in DEFAULT_STRINGS) strings[k] = (opts.strings && has(opts.strings, k)) ? opts.strings[k] : DEFAULT_STRINGS[k];
-    var palette = opts.palette || DEFAULT_PALETTE;
+    for (var k in STRINGS) strings[k] = (opts.strings && has(opts.strings, k)) ? opts.strings[k] : STRINGS[k];
+    var palette = opts.palette || PALETTE;
     if (!palette.length) throw new Error("holon: palette must not be empty");
     var size = opts.size == null ? 560 : opts.size;
     if (!isFinite(size) || size <= 0) throw new Error("holon: bad size");
 
-    var root = null, byId = Object.create(null), dupId = Object.create(null), focusNode = null, selected = null, diffSummary = null;
-    // M3 marks (on when opts.marks is passed)
-    var markMode = !!opts.marks, marksState = Object.create(null); // null prototype: no inherited keys
-    var restoreArcNode = null, restoreChipIndex = -1, restoreBtnNode = null; // focus restore (A11y)
-    if (opts.marks) for (var mk in opts.marks) if (glyphOf(opts.marks[mk])) marksState[mk] = opts.marks[mk];
+    var root = null, byId = Object.create(null), dupId = Object.create(null), focus = null, selected = null, diffSum = null;
+    var marksOn = !!opts.marks, marks = Object.create(null); // null proto
+    var restoreArc = null, restoreChip = -1, restoreBtn = null; // focus restore (A11y)
+    if (opts.marks) for (var mk in opts.marks) if (glyphOf(opts.marks[mk])) marks[mk] = opts.marks[mk];
     function keyOfNode(node) {
       if (node.id != null && node.id !== "") return String(node.id);
-      return pathTo(node).map(function (n) { return n.label || n.name || ""; }).join("/"); // same key shape as decisionList
+      return pathTo(node).map(function (n) { return n.label || n.name || ""; }).join("/"); // same key as decisionList
     }
     function cycleMark(key, chipIndex) {
-      var cur = marksState[key] || null;
+      var cur = marks[key] || null;
       var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
-      if (next) marksState[key] = next; else delete marksState[key];
-      if (opts.marks && typeof opts.marks === "object") { // updated in place, as documented
+      if (next) marks[key] = next; else delete marks[key];
+      if (opts.marks && typeof opts.marks === "object") { // updated in place
         try {
           if (next) Object.defineProperty(opts.marks, key, { value: next, enumerable: true, configurable: true, writable: true });
           else delete opts.marks[key];
-        } catch (e) { /* a frozen marks object still works through onMark */ }
+        } catch (e) { /* frozen marks: onMark still works */ }
       }
-      if (opts.onMark) { var snap = {}; for (var sk in marksState) Object.defineProperty(snap, sk, { value: marksState[sk], enumerable: true, configurable: true, writable: true }); opts.onMark(key, next, snap); }
-      restoreChipIndex = chipIndex;
+      if (opts.onMark) { var snap = {}; for (var sk in marks) Object.defineProperty(snap, sk, { value: marks[sk], enumerable: true, configurable: true, writable: true }); opts.onMark(key, next, snap); }
+      restoreChip = chipIndex;
       render();
     }
 
@@ -151,8 +147,7 @@
       node._id = node.id != null ? String(node.id) : path;
       node._label = node.label || node.name || node._id;
       node._parent = parent;
-      // _id is the part's own id and may repeat at several occurrences;
-      // the node object itself is the occurrence identity.
+      // _id repeats per occurrence; node object is identity.
       if (has(byId, node._id)) dupId[node._id] = true; else byId[node._id] = node;
       var kids = node.children || [], total = 0, i;
       if (!kids.length) { node._total = leafValue(node.value); }
@@ -168,7 +163,7 @@
         if (!ref.length || !root) return null;
         var ids = ref.map(String), cur = root, i = 0;
         if (ids[0] === root._id) i = 1;
-        else if (root._id !== "__root__") return null; // a path starts at the root; a synthetic root may be omitted
+        else if (root._id !== "__root__") return null; // path starts at root; synthetic root may be omitted
         for (; i < ids.length; i++) {
           var kids = cur.children || [], next = null;
           for (var j = 0; j < kids.length; j++) if (kids[j]._id === ids[i]) { next = kids[j]; break; }
@@ -178,21 +173,21 @@
         return cur;
       }
       var id = String(ref);
-      return dupId[id] ? null : (byId[id] || null); // an ambiguous id names no one occurrence
+      return dupId[id] ? null : (byId[id] || null); // ambiguous id names no occurrence
     }
     function setData(d, initial) {
       if (tooDeep(d, 0)) throw new Error("holon: too deep");
-      byId = Object.create(null); dupId = Object.create(null); diffSummary = null;
+      byId = Object.create(null); dupId = Object.create(null); diffSum = null;
       var tree;
       if (opts.diff) {
         var res = diffTrees(opts.diff, d);
-        tree = res.tree; diffSummary = res.summary;
+        tree = res.tree; diffSum = res.summary;
       } else tree = cloneTree(d); // never mutate caller data
       root = index(tree, null, "0");
       if (opts.diff) fixTotals(root);
-      focusNode = root; selected = root;
+      focus = root; selected = root;
       render();
-      if (!initial) writeHash(); // an incoming shared link must survive mount
+      if (!initial) writeHash(); // shared link must survive mount
     }
     // diff: real nodes use B totals, ghosts keep A
     function fixTotals(node) {
@@ -260,13 +255,12 @@
       return p;
     }
 
-    // M2: focus path in the URL hash
     function hashFor(node) {
       return "#f=" + pathTo(node).map(function (n) { return encodeURIComponent(n._id); }).join("/");
     }
     function writeHash() {
       if (opts.hash === false || typeof window === "undefined") return;
-      var h = hashFor(focusNode);
+      var h = hashFor(focus);
       if (window.location.hash === h) return;
       try { window.history.pushState(null, "", h); }
       catch (e) { try { window.location.hash = h; } catch (e2) {} }
@@ -288,14 +282,14 @@
     }
     function onHashChange() {
       var n = nodeFromHash();
-      if (n) { if (n !== focusNode) setFocus(n, false); }
-      else if (window.location.hash === "" && focusNode !== root) setFocus(root, false);
+      if (n) { if (n !== focus) setFocus(n, false); }
+      else if (window.location.hash === "" && focus !== root) setFocus(root, false);
     }
     function colorOf(node) {
       if (opts.colors && (has(opts.colors, node._id) || has(opts.colors, node._label))) return opts.colors[node._id] || opts.colors[node._label];
       var cur = node;
-      while (cur._parent && cur._parent !== focusNode) cur = cur._parent;
-      var sibs = (focusNode.children || []);
+      while (cur._parent && cur._parent !== focus) cur = cur._parent;
+      var sibs = (focus.children || []);
       for (var i = 0; i < sibs.length; i++) if (sibs[i] === cur) return palette[i % palette.length];
       return "#151516";
     }
@@ -308,31 +302,30 @@
     function render() {
       var centreEl = null, restoreCrumbEl = null;
       function tryFocus(elm) { if (elm && elm.focus) elm.focus(); }
-      // breadcrumbs
       crumbs.innerHTML = "";
-      var path = pathTo(focusNode);
+      var path = pathTo(focus);
       path.forEach(function (n, i) {
         if (i) { var sep = mkEl("span"); sep.textContent = "›"; crumbs.appendChild(sep); }
         var b = mkEl("button"); b.type = "button"; b.textContent = n._label;
-        if (n === focusNode) b.setAttribute("aria-current", "true");
-        if (n === restoreBtnNode) restoreCrumbEl = b;
+        if (n === focus) b.setAttribute("aria-current", "true");
+        if (n === restoreBtn) restoreCrumbEl = b;
         (function (node) {
-          b.addEventListener("click", function () { restoreBtnNode = node; setFocus(node, true); });
+          b.addEventListener("click", function () { restoreBtn = node; setFocus(node, true); });
         })(n);
         crumbs.appendChild(b);
       });
-      resetBtn.style.visibility = focusNode === root ? "hidden" : "visible";
+      resetBtn.style.visibility = focus === root ? "hidden" : "visible";
 
       stage.innerHTML = "";
-      var maxDepth = Math.max(1, Math.min(5, depthBelow(focusNode, 0))); // cap at 5 rings: one deep branch must not thin them all
+      var maxDepth = Math.max(1, Math.min(5, depthBelow(focus, 0))); // cap 5 rings: one deep branch must not thin all
       var R = size / 2 - 6, R0 = Math.min(74, R * 0.24);
       var RW = (R - R0) / maxDepth;
       var svg = document.createElementNS(NS, "svg");
       svg.setAttribute("viewBox", "0 0 " + size + " " + size);
       svg.setAttribute("width", size); svg.setAttribute("height", size);
-      svg.setAttribute("role", "group"); // "group", not "img" (inner buttons stay reachable)
-      svg.setAttribute("font-family", "system-ui, sans-serif"); // attribute, so exports keep the font
-      svg.setAttribute("aria-label", focusNode._label);
+      svg.setAttribute("role", "group"); // not "img": inner buttons stay reachable
+      svg.setAttribute("font-family", "system-ui, sans-serif");
+      svg.setAttribute("aria-label", focus._label);
       function pt(r, a) { return [size / 2 + r * Math.cos(a), size / 2 + r * Math.sin(a)]; }
       function arcPath(rIn, rOut, a0, a1) {
         if (a1 - a0 >= Math.PI * 2 - 0.0001) a1 = a0 + Math.PI * 2 - 0.0001;
@@ -343,7 +336,7 @@
           " L" + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
           " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
       }
-      function shareOf(kid) { // drawn share, ghosts included
+      function shareOf(kid) { // ghosts included
         var sibs = (kid._parent && kid._parent.children) || [], t = 0, i;
         for (i = 0; i < sibs.length; i++) t += sibs[i]._total;
         return t ? kid._total / t : 0;
@@ -351,14 +344,14 @@
       function draw(node, a0, a1, depth) {
         if (depth >= maxDepth) return;
         var kids = node.children || [], a = a0, i;
-        // spans use the drawn sum, so A-sized ghosts fit
+        // spans use drawn sum, so A-sized ghosts fit
         var dispTotal = 0;
         for (i = 0; i < kids.length; i++) dispTotal += kids[i]._total;
         for (i = 0; i < kids.length; i++) {
           var kid = kids[i];
           var span = (a1 - a0) * (dispTotal ? kid._total / dispTotal : 0);
           var rIn = R0 + depth * RW, rOut = rIn + RW;
-          if (span * rOut < 1) { a += span; continue; } // sub-pixel arcs skipped; the panel still lists them
+          if (span * rOut < 1) { a += span; continue; } // sub-pixel arcs skipped; panel lists them
           var p = document.createElementNS(NS, "path");
           p.setAttribute("d", arcPath(rIn, rOut, a, a + span));
           p.setAttribute("fill", colorOf(kid));
@@ -373,13 +366,13 @@
           } else if (kid._diff === "new") {
             p.style.stroke = "#e8481f"; p.style.strokeWidth = "2.5";
           }
-          p.setAttribute("tabindex", span * rOut < 8 ? "-1" : "0"); // hair-thin arcs: the panel row is their entrance
+          p.setAttribute("tabindex", span * rOut < 8 ? "-1" : "0"); // hair-thin arcs: panel row is the entrance
           p.setAttribute("role", "button");
           p.setAttribute("aria-label", kid._label + " " + fmtPct(shareOf(kid)) +
             (kid._diff === "gone" ? " " + strings.removed : kid._diff === "new" ? " " + strings.added : ""));
           (function (kid2) {
-            p.addEventListener("click", function () { restoreArcNode = kid2; setFocus(kid2, true); });
-            p.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArcNode = kid2; setFocus(kid2, true); } });
+            p.addEventListener("click", function () { restoreArc = kid2; setFocus(kid2, true); });
+            p.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArc = kid2; setFocus(kid2, true); } });
           })(kid);
           var title = document.createElementNS(NS, "title");
           title.textContent = kid._label + " — " + fmtPct(shareOf(kid));
@@ -389,10 +382,10 @@
             var mid = a + span / 2, rm = (rIn + rOut) / 2, pos = pt(rm, mid);
             var t = document.createElementNS(NS, "text");
             t.setAttribute("x", pos[0]); t.setAttribute("y", pos[1] + 4); t.setAttribute("class", "hl-lab");
-            t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); // for exportSVG
-            t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.45)"); t.setAttribute("stroke-width", "2.5"); // label halo
+            t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5");
+            t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.45)"); t.setAttribute("stroke-width", "2.5");
             var lab = kid._label;
-            var mg = markMode ? glyphOf(marksState[keyOfNode(kid)]) : null;
+            var mg = marksOn ? glyphOf(marks[keyOfNode(kid)]) : null;
             t.textContent = (lab.length > 9 ? lab.slice(0, 8) + "…" : lab) + (mg ? " " + mg : "");
             svg.appendChild(t);
           }
@@ -400,19 +393,18 @@
           a += span;
         }
       }
-      draw(focusNode, -Math.PI / 2, Math.PI * 1.5, 0);
+      draw(focus, -Math.PI / 2, Math.PI * 1.5, 0);
 
-      // centre: the current whole
       var g = document.createElementNS(NS, "g");
       g.setAttribute("class", "hl-centre");
       var c = document.createElementNS(NS, "circle");
-      var isLeafFocus = !(focusNode.children && focusNode.children.length);
+      var leafFocus = !(focus.children && focus.children.length);
       c.setAttribute("cx", size / 2); c.setAttribute("cy", size / 2);
-      c.setAttribute("r", isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3); // leaf whole: larger centre
+      c.setAttribute("r", leafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3);
       c.setAttribute("fill", "#151516");
       g.appendChild(c);
-      if (focusNode.img) {
-        var cR = isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3;
+      if (focus.img) {
+        var cR = leafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0 - 3;
         var clip = document.createElementNS(NS, "clipPath"); clip.setAttribute("id", "hlc" + Math.floor(Math.random() * 1e9));
         var cc = document.createElementNS(NS, "circle");
         cc.setAttribute("cx", size / 2); cc.setAttribute("cy", size / 2); cc.setAttribute("r", cR);
@@ -422,55 +414,55 @@
         im.setAttribute("width", cR * 2); im.setAttribute("height", cR * 2);
         im.setAttribute("clip-path", "url(#" + clip.getAttribute("id") + ")");
         im.setAttribute("preserveAspectRatio", "xMidYMid slice");
-        im.setAttribute("href", focusNode.img);
+        im.setAttribute("href", focus.img);
         im.addEventListener("error", function () { if (im.parentNode) im.parentNode.removeChild(im); });
         g.appendChild(im);
       }
-      if (focusNode._parent) {
+      if (focus._parent) {
         var ring = document.createElementNS(NS, "circle");
         ring.setAttribute("cx", size / 2); ring.setAttribute("cy", size / 2);
-        ring.setAttribute("r", (isLeafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0) - 2);
+        ring.setAttribute("r", (leafFocus ? Math.min(R0 + RW * 2.2, size / 2 - 4) : R0) - 2);
         ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "#e8481f"); ring.setAttribute("stroke-width", "3");
         g.appendChild(ring);
       }
-      var lines = String(focusNode._label).split("\n");
-      if (isLeafFocus) lines.push(fmtPct(root._total ? focusNode._total / root._total : 0));
+      var lines = String(focus._label).split("\n");
+      if (leafFocus) lines.push(fmtPct(root._total ? focus._total / root._total : 0));
       lines.forEach(function (ln, i) {
         var t = document.createElementNS(NS, "text");
         t.setAttribute("x", size / 2); t.setAttribute("y", size / 2 + (i - (lines.length - 1) / 2) * 15 + 4);
-        t.setAttribute("font-size", isLeafFocus ? "15" : "12");
-        t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle"); // for exportSVG
-        if (focusNode.img) { t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.65)"); t.setAttribute("stroke-width", "3"); }
-        var maxChars = isLeafFocus ? 18 : 8;
+        t.setAttribute("font-size", leafFocus ? "15" : "12");
+        t.setAttribute("fill", "#f7f7f8"); t.setAttribute("text-anchor", "middle");
+        if (focus.img) { t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke", "rgba(21,21,22,0.65)"); t.setAttribute("stroke-width", "3"); }
+        var maxChars = leafFocus ? 18 : 8;
         t.textContent = ln.length > maxChars ? ln.slice(0, maxChars - 1) + "…" : ln;
         g.appendChild(t);
       });
-      if (focusNode._parent) {
+      if (focus._parent) {
         centreEl = g;
         g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
-        g.setAttribute("aria-label", focusNode._label + strings.colon + strings.up);
+        g.setAttribute("aria-label", focus._label + strings.colon + strings.up);
         g.addEventListener("click", function () { api.up(); });
         g.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.up(); } });
       }
       svg.appendChild(g);
       stage.appendChild(svg);
       renderDetail();
-      if (restoreArcNode && centreEl && focusNode === restoreArcNode) { tryFocus(centreEl); restoreArcNode = null; }
-      if (restoreBtnNode) {
-        if (centreEl && focusNode === restoreBtnNode) tryFocus(centreEl);
+      if (restoreArc && centreEl && focus === restoreArc) { tryFocus(centreEl); restoreArc = null; }
+      if (restoreBtn) {
+        if (centreEl && focus === restoreBtn) tryFocus(centreEl);
         else if (restoreCrumbEl) tryFocus(restoreCrumbEl);
-        restoreBtnNode = null;
+        restoreBtn = null;
       }
-      if (restoreChipIndex >= 0) {
+      if (restoreChip >= 0) {
         var chips = detail.querySelectorAll(".hl-mark");
-        if (chips[restoreChipIndex]) tryFocus(chips[restoreChipIndex]);
-        restoreChipIndex = -1;
+        if (chips[restoreChip]) tryFocus(chips[restoreChip]);
+        restoreChip = -1;
       }
-      liveEl.textContent = focusNode._label + " " + fmtPct(root._total ? focusNode._total / root._total : 0);
+      liveEl.textContent = focus._label + " " + fmtPct(root._total ? focus._total / root._total : 0);
     }
 
     function paretoLine(n, kids) {
-      // M4 Pareto (no ghosts)
+      // Pareto (no ghosts)
       kids = kids.filter(function (k) { return k._diff !== "gone"; });
       if (!kids.length || !n._total) return "";
       var sorted = kids.slice().sort(function (a, b) { return b._total - a._total; });
@@ -479,14 +471,14 @@
         acc += sorted[i]._total; picked.push(sorted[i]);
         if (acc / n._total >= 0.8) break;
       }
-      if (picked.length >= kids.length) return ""; // needs every branch: no summary value
+      if (picked.length >= kids.length) return ""; // all branches needed: no summary
       var names = picked.map(function (k) { return k._label + " " + fmtPct(k._total / n._total); }).join(strings.midSep);
       var head = strings.pareto.replace("{pct}", fmtPct(acc / n._total)).replace("{n}", String(picked.length));
       return "<p class='hl-pareto'>" + esc(head) + esc(strings.colon) + esc(names) + "</p>";
     }
 
     function wholeDenom(n) { // ghosts: A-side denominators
-      var d = (n._diff === "gone" && focusNode._prevTotal != null) ? focusNode._prevTotal : focusNode._total;
+      var d = (n._diff === "gone" && focus._prevTotal != null) ? focus._prevTotal : focus._total;
       return d ? n._total / d : 0;
     }
     function rootDenom(n) {
@@ -494,15 +486,15 @@
       return d ? n._total / d : 0;
     }
     function renderDetail() {
-      var n = selected || focusNode;
+      var n = selected || focus;
       var kids = n.children || [];
       var html = "<h3>" + (n.img ? "<button type='button' class='hl-thumbbtn' data-quick-self='1' aria-label='" + esc(strings.quickView + strings.colon + n._label) + "'><img class='hl-thumb' src='" + esc(n.img) + "' alt=''></button>" : "") + esc(n._label) + "</h3>" +
         (n.note ? "<p class='hl-note'>" + esc(n.note) + "</p>" : "") +
         (safeHref(n.href) ? "<p class='hl-note'><a href='" + esc(safeHref(n.href)) + "' target='_blank' rel='noopener'>" + esc(strings.openPage) + "</a></p>" : "") +
-        (diffSummary ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + esc(strings.colon) +
-          esc(strings.added) + " " + diffSummary.added + esc(strings.midSep) +
-          esc(strings.removed) + " " + diffSummary.removed + esc(strings.midSep) +
-          esc(strings.changed) + " " + diffSummary.changed + "</p>" : "") +
+        (diffSum ? "<p class='hl-diffsum'>" + esc(strings.diffSummary) + esc(strings.colon) +
+          esc(strings.added) + " " + diffSum.added + esc(strings.midSep) +
+          esc(strings.removed) + " " + diffSum.removed + esc(strings.midSep) +
+          esc(strings.changed) + " " + diffSum.changed + "</p>" : "") +
         "<p>" + esc(strings.shareOfWhole.replace("{pct}", fmtPct(wholeDenom(n)))) +
         esc(strings.sep) + esc(strings.shareOfRoot.replace("{pct}", fmtPct(rootDenom(n)))) +
         (kids.length ? esc(strings.sep) + esc(strings.parts) + " " + kids.length : "") + "</p>" +
@@ -516,8 +508,8 @@
           else if (kid._diff === "new") val = fmtPct(n._total ? kid._total / n._total : 0) + strings.parenOpen + strings.added + strings.parenClose;
           else val = fmtPct(n._total ? kid._total / n._total : 0);
           var chip = "";
-          if (markMode) {
-            var kk = keyOfNode(kid), mm = glyphOf(marksState[kk]) ? marksState[kk] : null;
+          if (marksOn) {
+            var kk = keyOfNode(kid), mm = glyphOf(marks[kk]) ? marks[kk] : null;
             chip = "<button type='button' class='hl-mark' data-mark='" + esc(kk) + "' aria-label='" +
               esc(kid._label + " — " + (mm ? strings[MARK_STRING[mm]] : strings.markNone)) + "' title='" + esc(mm ? strings[MARK_STRING[mm]] : strings.markNone) + "'" +
               (mm ? " data-m='" + mm + "'" : "") + ">" + (glyphOf(mm) || "・") + "</button> ";
@@ -528,12 +520,12 @@
         html += "</ul>";
       }
       html += "<div class='hl-actions'>";
-      if (n !== focusNode) html += "<button type='button' data-act='focus'>" + esc(strings.focus) + "</button>";
-      if (focusNode._parent) html += "<button type='button' data-act='up'>" + esc(strings.up) + "</button>";
+      if (n !== focus) html += "<button type='button' data-act='focus'>" + esc(strings.focus) + "</button>";
+      if (focus._parent) html += "<button type='button' data-act='up'>" + esc(strings.up) + "</button>";
       html += "</div>";
-      if (focusNode._parent) html += "<p>" + esc(strings.upHint) + "</p>";
-      if (markMode) {
-        var drows = decisionList(root, marksState);
+      if (focus._parent) html += "<p>" + esc(strings.upHint) + "</p>";
+      if (marksOn) {
+        var drows = decisionList(root, marks);
         if (drows.length) {
           html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + strings.parenOpen + drows.length + strings.parenClose + "</h3><ul>";
           drows.forEach(function (r) {
@@ -546,7 +538,7 @@
       detail.innerHTML = html;
       var btns = detail.querySelectorAll("button[data-focus]");
       for (var i = 0; i < btns.length; i++) (function (b, node) {
-        b.addEventListener("click", function () { restoreBtnNode = node; setFocus(node, true); });
+        b.addEventListener("click", function () { restoreBtn = node; setFocus(node, true); });
       })(btns[i], kids[i]);
       var acts = detail.querySelectorAll("button[data-act]");
       for (var j = 0; j < acts.length; j++) (function (b) {
@@ -572,7 +564,7 @@
       var exps = detail.querySelectorAll("button[data-exp]");
       for (var x = 0; x < exps.length; x++) (function (b) {
         b.addEventListener("click", function () {
-          var rows = decisionList(root, marksState);
+          var rows = decisionList(root, marks);
           var isCsv = b.getAttribute("data-exp") === "csv";
           var text = isCsv ? marksToCSV(rows) : JSON.stringify(rows, null, 2);
           var blob = new Blob([isCsv ? "\uFEFF" + text : text], { type: isCsv ? "text/csv" : "application/json" }); // BOM for Excel
@@ -586,7 +578,7 @@
     }
 
     function setFocus(n, write) {
-      focusNode = n; selected = n;
+      focus = n; selected = n;
       render();
       if (write !== false) writeHash();
       if (opts.onFocus) opts.onFocus(n._id, n);
@@ -599,10 +591,10 @@
         var n = resolveRef(ref); if (n) setFocus(n, true);
         return api;
       },
-      up: function () { if (!destroyed && focusNode._parent) setFocus(focusNode._parent, true); return api; },
+      up: function () { if (!destroyed && focus._parent) setFocus(focus._parent, true); return api; },
       reset: function () { if (!destroyed) setFocus(root, true); return api; },
       select: function (ref) { if (destroyed) return api; var n = resolveRef(ref); if (n) { selected = n; renderDetail(); if (opts.onSelect) opts.onSelect(n._id, n); } return api; },
-      getFocus: function () { return focusNode; },
+      getFocus: function () { return focus; },
       setData: function (d) { if (!destroyed) setData(d); return api; },
       exportSVG: function () {
         if (destroyed) return "";
@@ -625,7 +617,7 @@
     return api;
   }
 
-  // ---- diff (M1) ----
+  // diff
   function cloneTree(n, depth) {
     if (!n || typeof n !== "object") throw new Error("holon: needs a tree");
     if ((depth || 0) > 2000) throw new Error("holon: too deep");
@@ -668,7 +660,7 @@
       }
       out.push(mergeTrees(ak, bk));
     });
-    // ghosts keep their A-side seat (position carries meaning)
+    // ghosts keep their A-side seat
     for (i = 0; i < aKids.length; i++) {
       if (!used[i]) { markGone(aKids[i]); out.splice(Math.min(i, out.length), 0, aKids[i]); }
     }
@@ -693,7 +685,7 @@
     return { tree: tree, summary: summary };
   }
 
-  // ---- marks (M3) ----
+  // marks
   function decisionList(tree, marks) {
     marks = marks || {};
     var t = cloneTree(tree);
@@ -722,8 +714,8 @@
     return out.join("\n") + "\n";
   }
 
-  // ---- data import ----
-  // rows: { id, parent, name, value }; value counts on leaves only
+  // data import
+  // rows {id,parent,name,value}; value on leaves only
   function fromRows(rows) {
     var byId = Object.create(null), order = [], i, r, n;
     for (i = 0; i < rows.length; i++) {
@@ -792,7 +784,7 @@
     return rows.filter(function (r) { return r.join("").trim() !== ""; });
   }
 
-  // header optional: >=2 first-row cells matching an alias
+  // header if >=2 first-row cells match an alias
   var CSV_ALIASES = ["id", "parent", "parentid", "name", "label", "title", "value", "weight", "count", "qty", "quantity", "code", "img", "image", "photo", "picture", "href", "url", "link", "note", "notes", "memo"];
   function normHead(h) { return String(h).trim().toLowerCase().replace(/[\s_-]+/g, ""); }
   function fromCSV(text) {
@@ -836,14 +828,12 @@
     return fromRows(out);
   }
 
-  // keifu grammar in, tree out: data { nodes, edges } exactly as
-  // keifu / keifu-tui / keifu-mcp speak it. Same steel. A shared
-  // child appears once per parent, keeping its own id at every
-  // occurrence; leaf value = qty path product. Bad shapes throw:
-  // nothing is silently dropped.
+  // keifu grammar in, tree out: { nodes, edges }. A shared child
+  // appears once per parent, keeping its id; leaf = qty path product.
+  // Bad shapes throw: nothing is silently dropped.
   function fromKeifu(data) {
     if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error("holon.fromKeifu: needs { nodes, edges }");
-    if (data.grammar != null && data.grammar !== 1) throw new Error("holon.fromKeifu: unsupported grammar " + data.grammar + " (this build speaks grammar 1)");
+    if (data.grammar != null && data.grammar !== 1) throw new Error("holon.fromKeifu: unsupported grammar " + data.grammar + " (grammar 1 only)");
     var info = Object.create(null), childrenOf = Object.create(null), hasParent = Object.create(null);
     data.nodes.forEach(function (n) {
       if (!n || n.id == null || n.id === "") throw new Error("holon.fromKeifu: node without id");
@@ -856,18 +846,16 @@
       if (!e || e.from == null || e.to == null || !has(info, String(e.from)) || !has(info, String(e.to)))
         throw new Error("holon.fromKeifu: unknown endpoint \"" + (e && e.from) + "\" -> \"" + (e && e.to) + "\"");
       var from = String(e.from), to = String(e.to);
-      /* duplicate edges are kept as written and each one counts
-         (core semantics, conformance fixture ok-duplicate-edge) */
+      // duplicate edges kept as written; each counts (core semantics)
       var qty;
       try { qty = e.qty == null ? 1 : leafValue(e.qty); }
       catch (err) { throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\""); }
-      if (!isFinite(qty) || qty < 0) throw new Error("holon.fromKeifu: bad qty on \"" + from + "\" -> \"" + to + "\"");
       (childrenOf[from] = childrenOf[from] || []).push({ id: to, qty: qty });
       hasParent[to] = true;
     });
     var visited = Object.create(null), occurrences = 0;
     function build(id, acc, path, depth) {
-      if (++occurrences > 100000) throw new Error("holon.fromKeifu: too many occurrences (shared parts expand past 100000)");
+      if (++occurrences > 100000) throw new Error("holon.fromKeifu: too many occurrences (past 100000)");
       if (depth > 2000) throw new Error("holon.fromKeifu: too deep");
       if (!isFinite(acc)) throw new Error("holon.fromKeifu: bad qty (path product overflow)");
       if (path[id]) throw new Error("holon.fromKeifu: cycle detected at \"" + id + "\"");
@@ -895,7 +883,7 @@
                children: roots.map(function (id) { return build(id, 1, Object.create(null), 1); }) };
     }
     var unreachable = Object.keys(info).filter(function (id) { return !visited[id]; });
-    if (unreachable.length) throw new Error("holon.fromKeifu: unreachable node \"" + unreachable[0] + "\" (cycle or disconnected component)");
+    if (unreachable.length) throw new Error("holon.fromKeifu: unreachable node \"" + unreachable[0] + "\" (disconnected)");
     return tree;
   }
 
