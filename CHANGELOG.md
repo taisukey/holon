@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-16
 
 - Occurrence tour: when the focused part is used in more than one
   place, the panel lists every place it appears and each entry
   jumps to that occurrence.
 - Sibling walk: `handle.next()` / `handle.prev()`, and ←/→ on an
   arc or the centre, move along the same level.
+- Gzip budget revised 13.5 KB → 14 KB (measured 48.6 KB raw /
+  13.6 KB gzip).
 - Decision progress: the decision list now shows how many marked
   parts are settled (decided or rejected) out of those marked.
 

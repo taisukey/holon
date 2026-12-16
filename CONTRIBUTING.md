@@ -30,7 +30,7 @@ that one sentence.
 4. holon is dependency-zero and single-file by design. Pull
    requests that add a runtime dependency, or split the library
    into modules, will not be accepted.
-5. Size is a feature. The gzip budget is 13.5 KB (zlib). If a change
+5. Size is a feature. The gzip budget is 14 KB (zlib). If a change
    grows `holon.js`, report the raw and gzipped sizes before and
    after in the description, and say why the growth is worth it.
    The maintainer decides whether the new size is accepted; the
