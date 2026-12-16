@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 — 2026-12-16
 
 - Conformance fixture synced with keifu-tui (missing-qty cases).
   `fromKeifu` now refuses an edge carrying `missing` by name

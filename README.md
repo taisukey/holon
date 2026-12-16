@@ -24,7 +24,7 @@ Pass it one tree. Click a part, and that part moves to the centre and
 becomes the whole — every share is re-measured against it. Click the
 centre to step back out.
 
-- **One file, 13.6 KB gzipped** (`holon.js`, 48.6 KB raw; zlib,
+- **One file, 13.7 KB gzipped** (`holon.js`, 48.7 KB raw; zlib,
   KB = 1,024 bytes) — plain script tag, no build step, no framework.
   An optional second file, `holon.ja.js`, adds Japanese UI strings.
 - **Runs on old browsers** — ES5 syntax throughout, no transpiling.
@@ -48,7 +48,7 @@ npm install @taisukey/holon
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.8.0/holon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.8.1/holon.js"></script>
 ```
 
 ```js

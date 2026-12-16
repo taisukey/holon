@@ -17,7 +17,7 @@
 
 ツリーを1つ渡します。部分を押すと、その部分が中心へ来て全体になり直し、割合はすべて「いまの全体」に対して測り直されます。中心を押すと、一段外へ戻ります。
 
-- **ファイル1つ、gzip 13.6 KB**（`holon.js`、48.6 KB。zlib で計測し、KB は 1,024 バイトです）— script タグだけで、ビルドは不要で、フレームワークも要りません。日本語の UI 文言を足す任意の2つ目のファイル `holon.ja.js` があります
+- **ファイル1つ、gzip 13.7 KB**（`holon.js`、48.7 KB。zlib で計測し、KB は 1,024 バイトです）— script タグだけで、ビルドは不要で、フレームワークも要りません。日本語の UI 文言を足す任意の2つ目のファイル `holon.ja.js` があります
 - **古いブラウザでも動きます** — 全体が ES5 の文法で、変換は要りません
 - **データは手元の形のまま渡せます** — 入れ子のツリー、親子表（BOM の形）、CSV、keifu の文法（`{ nodes, edges }`）に対応します
 - **印と決定リスト** — 図の上で要確認／決定／却下を付け、リストを CSV・JSON で書き出せます
@@ -34,7 +34,7 @@ npm install @taisukey/holon
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.8.0/holon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/holon@0.8.1/holon.js"></script>
 ```
 
 ```js
