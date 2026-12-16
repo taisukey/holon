@@ -26,6 +26,8 @@
     changed: "changed",
     before: "was",
     decisionList: "Decision list",
+    occurrences: "Used in {n} places", here: "this place",
+    progress: "{done} of {total} settled",
     openPage: "Open part page",
     closeBtn: "Close",
     quickView: "Quick view",
@@ -120,7 +122,7 @@
     var size = opts.size == null ? 560 : opts.size;
     if (!isFinite(size) || size <= 0) throw new Error("holon: bad size");
 
-    var root = null, byId = Object.create(null), dupId = Object.create(null), focus = null, selected = null, diffSum = null;
+    var root = null, byId = Object.create(null), dupId = Object.create(null), occ = Object.create(null), focus = null, selected = null, diffSum = null;
     var marksOn = !!opts.marks, marks = Object.create(null); // null proto
     var restoreArc = null, restoreChip = -1, restoreBtn = null; // focus restore (A11y)
     if (opts.marks) for (var mk in opts.marks) if (glyphOf(opts.marks[mk])) marks[mk] = opts.marks[mk];
@@ -149,6 +151,7 @@
       node._parent = parent;
       // _id repeats per occurrence; node object is identity.
       if (has(byId, node._id)) dupId[node._id] = true; else byId[node._id] = node;
+      (occ[node._id] = occ[node._id] || []).push(node);
       var kids = node.children || [], total = 0, i;
       if (!kids.length) { node._total = leafValue(node.value); }
       else {
@@ -177,7 +180,7 @@
     }
     function setData(d, initial) {
       if (tooDeep(d, 0)) throw new Error("holon: too deep");
-      byId = Object.create(null); dupId = Object.create(null); diffSum = null;
+      byId = Object.create(null); dupId = Object.create(null); occ = Object.create(null); diffSum = null;
       var tree;
       if (opts.diff) {
         var res = diffTrees(opts.diff, d);
@@ -372,7 +375,9 @@
             (kid._diff === "gone" ? " " + strings.removed : kid._diff === "new" ? " " + strings.added : ""));
           (function (kid2) {
             p.addEventListener("click", function () { restoreArc = kid2; setFocus(kid2, true); });
-            p.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArc = kid2; setFocus(kid2, true); } });
+            p.addEventListener("keydown", function (e) { if (e.repeat) return;
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); restoreArc = kid2; setFocus(kid2, true); }
+              else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var sib = sibling(kid2, e.key === "ArrowRight" ? 1 : -1); if (sib) { e.preventDefault(); restoreArc = sib; setFocus(sib, true); } } });
           })(kid);
           var title = document.createElementNS(NS, "title");
           title.textContent = kid._label + " — " + fmtPct(shareOf(kid));
@@ -442,7 +447,9 @@
         g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
         g.setAttribute("aria-label", focus._label + strings.colon + strings.up);
         g.addEventListener("click", function () { api.up(); });
-        g.addEventListener("keydown", function (e) { if (e.repeat) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.up(); } });
+        g.addEventListener("keydown", function (e) { if (e.repeat) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); api.up(); }
+          else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var sib = sibling(focus, e.key === "ArrowRight" ? 1 : -1); if (sib) { e.preventDefault(); restoreArc = sib; setFocus(sib, true); } } });
       }
       svg.appendChild(g);
       stage.appendChild(svg);
@@ -485,6 +492,10 @@
       var d = (n._diff === "gone" && root._prevTotal != null) ? root._prevTotal : root._total;
       return d ? n._total / d : 0;
     }
+    function sibling(node, dir) {
+      var sibs = node._parent ? node._parent.children || [] : [];
+      return sibs.length > 1 ? sibs[(sibs.indexOf(node) + dir + sibs.length) % sibs.length] : null;
+    }
     function renderDetail() {
       var n = selected || focus;
       var kids = n.children || [];
@@ -519,6 +530,16 @@
         });
         html += "</ul>";
       }
+      var occs = occ[n._id] || [];
+      if (occs.length > 1) {
+        html += "<div class='hl-occ'><h3>" + esc(strings.occurrences.replace("{n}", String(occs.length))) + "</h3><ul>";
+        occs.forEach(function (o) {
+          var path = pathTo(o).map(function (x) { return x._label; }).join(strings.sep);
+          html += "<li><span>" + (o === n ? esc(path) + esc(strings.parenOpen + strings.here + strings.parenClose)
+            : "<button type='button' data-occ='1'>" + esc(path) + "</button>") + "</span></li>";
+        });
+        html += "</ul></div>";
+      }
       html += "<div class='hl-actions'>";
       if (n !== focus) html += "<button type='button' data-act='focus'>" + esc(strings.focus) + "</button>";
       if (focus._parent) html += "<button type='button' data-act='up'>" + esc(strings.up) + "</button>";
@@ -527,7 +548,10 @@
       if (marksOn) {
         var drows = decisionList(root, marks);
         if (drows.length) {
-          html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + strings.parenOpen + drows.length + strings.parenClose + "</h3><ul>";
+          var seen = {}, settled = 0, marked = 0;
+          drows.forEach(function (r) { if (!seen[r.key]) { seen[r.key] = 1; marked++; if (r.mark !== "flag") settled++; } });
+          html += "<div class='hl-marks'><h3>" + esc(strings.decisionList) + strings.parenOpen + drows.length + strings.parenClose + "</h3>" +
+            "<p>" + esc(strings.progress.replace("{done}", String(settled)).replace("{total}", String(marked))) + "</p><ul>";
           drows.forEach(function (r) {
             html += "<li><span>" + esc(glyphOf(r.mark) + " " + r.name) + "</span><span>" + fmtPct(r.share) + "</span></li>";
           });
@@ -540,6 +564,10 @@
       for (var i = 0; i < btns.length; i++) (function (b, node) {
         b.addEventListener("click", function () { restoreBtn = node; setFocus(node, true); });
       })(btns[i], kids[i]);
+      var occBtns = detail.querySelectorAll("button[data-occ]"), occNodes = (occ[n._id] || []).filter(function (o) { return o !== n; });
+      for (var ob = 0; ob < occBtns.length; ob++) (function (b, node) {
+        b.addEventListener("click", function () { restoreBtn = node; setFocus(node, true); });
+      })(occBtns[ob], occNodes[ob]);
       var acts = detail.querySelectorAll("button[data-act]");
       for (var j = 0; j < acts.length; j++) (function (b) {
         b.addEventListener("click", function () {
@@ -591,6 +619,8 @@
         var n = resolveRef(ref); if (n) setFocus(n, true);
         return api;
       },
+      next: function () { var sib = !destroyed && sibling(focus, 1); if (sib) setFocus(sib, true); return api; },
+      prev: function () { var sib = !destroyed && sibling(focus, -1); if (sib) setFocus(sib, true); return api; },
       up: function () { if (!destroyed && focus._parent) setFocus(focus._parent, true); return api; },
       reset: function () { if (!destroyed) setFocus(root, true); return api; },
       select: function (ref) { if (destroyed) return api; var n = resolveRef(ref); if (n) { selected = n; renderDetail(); if (opts.onSelect) opts.onSelect(n._id, n); } return api; },

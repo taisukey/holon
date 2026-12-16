@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Occurrence tour: when the focused part is used in more than one
+  place, the panel lists every place it appears and each entry
+  jumps to that occurrence.
+- Sibling walk: `handle.next()` / `handle.prev()`, and ←/→ on an
+  arc or the centre, move along the same level.
+- Decision progress: the decision list now shows how many marked
+  parts are settled (decided or rejected) out of those marked.
+
 ## 0.7.4 — 2026-12-15
 
 - Ten-loop inspection fixes: CSV rows with extra cells and

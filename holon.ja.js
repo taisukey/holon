@@ -19,6 +19,8 @@
     changed: "変更",
     before: "前",
     decisionList: "決定リスト",
+    occurrences: "{n}箇所で使われています", here: "ここ",
+    progress: "{total}件中{done}件決着",
     markNone: "印なし", markFlag: "要確認", markDecided: "決定", markRejected: "却下",
     openPage: "部品ページを開く",
     closeBtn: "閉じる",

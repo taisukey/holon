@@ -96,6 +96,8 @@ export interface HolonOptions {
 export interface HolonHandle {
   focus(idOrPath: HolonRef): HolonHandle;
   up(): HolonHandle;
+  next(): HolonHandle;
+  prev(): HolonHandle;
   reset(): HolonHandle;
   select(idOrPath: HolonRef): HolonHandle;
   getFocus(): HolonNode;

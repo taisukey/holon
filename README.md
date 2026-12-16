@@ -185,7 +185,9 @@ the id occurs once; name a shared occurrence by its path:
 `focus(["eng", "pst", "clip"])`. `select` follows the same rule.
 Marks belong to the logical part, so marking the circlip marks both
 occurrences, and the decision list shows one row per occurrence —
-the same `key`, told apart by `path`.
+the same `key`, told apart by `path`. When the focused part is used
+in more than one place, the panel lists every place it appears;
+clicking an entry jumps to that occurrence.
 
 Bad grammar is reported, never dropped: a node without an id, a
 duplicate node id, an edge to an unknown node, a duplicate edge, a
@@ -226,6 +228,7 @@ CSV or JSON.
 | `holon.mount(el, data, opts)` | Renders into `el` and returns a handle |
 | `handle.focus(idOrPath)` | Makes that node the whole; a path array names one occurrence of a shared id |
 | `handle.up()` | Steps one level out |
+| `handle.next()` / `handle.prev()` | Moves to the next / previous sibling (also ←/→ on an arc or the centre) |
 | `handle.reset()` | Returns to the root |
 | `handle.select(idOrPath)` | Selects a node in the detail panel |
 | `handle.getFocus()` | The currently focused node |
