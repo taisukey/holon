@@ -3,3 +3,7 @@ demo_*.png
 __pycache__/
 .DS_Store
 tests/shots/*.png
+.env
+.env.*
+.claude/
+.cursor/
