@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Conformance fixture synced with keifu-tui (missing-qty cases).
+  `fromKeifu` now refuses an edge carrying `missing` by name
+  instead of silently composing it as qty 1; composing missing
+  quantities is not implemented yet.
+
 ## 0.8.0 — 2026-12-16
 
 - Occurrence tour: when the focused part is used in more than one

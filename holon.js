@@ -876,6 +876,8 @@
       if (!e || e.from == null || e.to == null || !has(info, String(e.from)) || !has(info, String(e.to)))
         throw new Error("holon.fromKeifu: unknown endpoint \"" + (e && e.from) + "\" -> \"" + (e && e.to) + "\"");
       var from = String(e.from), to = String(e.to);
+      if (e.missing != null)
+        throw new Error("holon.fromKeifu: missing-qty edge \"" + from + "\" -> \"" + to + "\" not composed yet");
       // duplicate edges kept as written; each counts (core semantics)
       var qty;
       try { qty = e.qty == null ? 1 : leafValue(e.qty); }
