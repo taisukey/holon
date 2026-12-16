@@ -14,6 +14,29 @@ ohgi instead.
 One file, 13.5 KB gzipped, zero dependencies, ES5 throughout (runs on
 old browsers). Current version: 0.7.4. MIT licensed.
 
+## When to use / when not to
+
+keifu-family: view layer, stable. Its seat is drilling in.
+
+Use holon when:
+
+- Reviewing what one part is made of, measured against itself:
+  click a part, it becomes the whole, shares are re-measured.
+- Walking occurrences of a part, comparing BOM revisions, or
+  marking parts for a decision list.
+- The input arrives as a nested tree, parent-child rows, CSV, or
+  keifu nodes/edges, with no build step.
+
+Do not use holon when:
+
+- The whole composition should read in one static picture without
+  interaction — that is ohgi's seat. The reverse is also wrong:
+  do not send a drill-in question to ohgi.
+- The data is a lineage over days — who came from whom, what
+  changed between two dates — that is keifu's seat.
+- The subject is a landscape of conversation threads — that is
+  chatmap's seat.
+
 ## Install
 
 ```sh

@@ -6,7 +6,7 @@
 
 # holon
 
-**keifu family · drill in**
+**keifu family · view layer · stable — drill in**
 
 A tiny sunburst where every part can become the whole — for reviewing
 a bill of materials (BOM), or any tree of parts, and drilling into
