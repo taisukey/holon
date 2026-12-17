@@ -13,7 +13,8 @@
 どの部分も全体になれる、小さなサンバーストです。部品表（BOM）の確認や、部品のツリーを深く見るための道具です。
 
 [写真デモ](https://taisukey.github.io/holon/demo-photo.html) ·
-[Playground](https://taisukey.github.io/holon/playground.html)
+[Playground](https://taisukey.github.io/holon/playground.html) ·
+[会議サンプル](https://taisukey.github.io/holon/sample-meeting.html)
 
 **一家での holon の席は「潜って調べる」です。**「この部品は、それ自身に対して測ると何でできているか」に、押した部分を中心へ据え直して答えます。全体の構成を静止した1枚で見るのは [ohgi](https://github.com/taisukey/ohgi) の席です。
 

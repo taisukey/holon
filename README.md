@@ -15,7 +15,8 @@ a bill of materials (BOM), or any tree of parts, and drilling into
 what it is made of.
 
 [Live photo demo](https://taisukey.github.io/holon/demo-photo.en.html) ·
-[Playground](https://taisukey.github.io/holon/playground.en.html)
+[Playground](https://taisukey.github.io/holon/playground.en.html) ·
+[Meeting sample](https://taisukey.github.io/holon/sample-meeting.en.html)
 
 **holon's seat in the family: drill in.** It answers "what is this
 part made of, measured against itself?" by re-centering on the part
