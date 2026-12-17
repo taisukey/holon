@@ -1,7 +1,6 @@
 [English](README.md) · [日本語](README.ja.md)
 
-- DeepWiki (AI-generated overview): https://deepwiki.com/taisukey/holon
-[![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/taisukey/holon)
+<a href="https://deepwiki.com/taisukey/holon"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
 [← Studio Tico](https://taisukey.github.io/)
 
