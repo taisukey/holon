@@ -21,18 +21,18 @@
   },
   "homepage": "https://taisukey.github.io/holon/demo-photo.en.html",
   "keywords": [
-    "keifu",
-    "sunburst",
-    "bom",
     "bill-of-materials",
-    "parts",
-    "tree",
-    "tree-explorer",
-    "hierarchy",
-    "drill-down",
-    "lineage",
+    "bom",
+    "sunburst",
+    "data-visualization",
     "visualization",
-    "diff"
+    "tree-explorer",
+    "drill-down",
+    "csv",
+    "lineage",
+    "diff",
+    "dependency-free",
+    "single-file"
   ],
   "types": "holon.d.ts"
 }

@@ -65,6 +65,7 @@ Handwritten TypeScript declarations ship as `holon.d.ts`.
 **For coding agents:** a skill is included — `npx skills add taisukey/holon`
 teaches your agent the rows/CSV/keifu inputs, shared-part occurrences, and
 the non-features, so it writes holon data without guessing.
+Agent-readable summary: [llms.txt](https://taisukey.github.io/holon/llms.txt) · [llms-full.txt](https://taisukey.github.io/holon/llms-full.txt)
 
 ## Use
 

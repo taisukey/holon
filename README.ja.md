@@ -49,6 +49,7 @@ import holon from "@taisukey/holon";      // ESM（デフォルト相互運用�
 
 **コーディングエージェント向け:** スキルを同梱しています。`npx skills add taisukey/holon`
 で、行データ／CSV／keifu 入力、共有部品の扱い、やらない事をエージェントへ教えられます。
+エージェント向けの要約は [llms.txt](https://taisukey.github.io/holon/llms.txt) と [llms-full.txt](https://taisukey.github.io/holon/llms-full.txt) にあります。
 
 ## 使い方
 
