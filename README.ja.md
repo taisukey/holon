@@ -238,6 +238,7 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
 - [keifu-mcp](https://github.com/taisukey/keifu-mcp) — AI ツールが系譜を問い合わせるため（Model Context Protocol）
+- [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Finder の Quick Look、ひと目で見るため
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - holon — どの部分も全体になれる木の探索 （この repo）
 
