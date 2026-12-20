@@ -241,8 +241,8 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 - [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Finder の Quick Look、ひと目で見るため
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - holon — どの部分も全体になれる木の探索 （この repo）
+- [chatmap](https://github.com/taisukey/chatmap) — チャットのスレッドを地図にするスキル
 
-文法は1つ。道具は小さく、それぞれ1つの仕事。データはそのまま渡ります。
 
 ## ライセンス
 

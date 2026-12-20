@@ -321,8 +321,8 @@ One grammar, a renderer for each role:
 - [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Quick Look in Finder, to glance
 - [ohgi](https://github.com/taisukey/ohgi) — sunburst / icicle views of the same trees
 - holon — tree exploration where every part can become the whole (this repo)
+- [chatmap](https://github.com/taisukey/chatmap) — a skill that maps chat threads
 
-One grammar. Many small tools. The data passes between them unchanged.
 
 ## License
 
