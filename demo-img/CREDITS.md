@@ -15,3 +15,6 @@ Each file keeps its own license; attribution as required by that license.
 - `pin.jpg` — “Worn out needle bearing piston pin.jpg” by Simiprof, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Worn_out_needle_bearing_piston_pin.jpg
 - `circlip.jpg` — “Snap-ring hg.jpg” by Hannes Grobe, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5), via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Snap-ring_hg.jpg
 - `case.jpg` — “Crankcase Inside Halves.jpg” by Sean Steven Philipp, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Crankcase_Inside_Halves.jpg
+
+- fridge.jpg — "Food into a refrigerator" (Wikimedia Commons), CC0.
+- fish.jpg — "Raw fish for sale" (Wikimedia Commons), CC BY-SA 3.0.
