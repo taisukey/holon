@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>holon occurrence fixture</title></head>
+<body>
+<div id="shared"></div>
+<div id="manual"></div>
+<script src="../holon.js"></script>
+<script>
+var tree = holon.fromKeifu({
+  nodes: [
+    { id: "eng", label: "Engine" },
+    { id: "pst", label: "Piston" },
+    { id: "crk", label: "Crankshaft" },
+    { id: "clip", label: "Circlip" },
+    { id: "crown", label: "Crown" },
+    { id: "shaft", label: "Shaft" }
+  ],
+  edges: [
+    { from: "eng", to: "pst" },
+    { from: "eng", to: "crk" },
+    { from: "pst", to: "clip", qty: 2 },
+    { from: "pst", to: "crown", qty: 8 },
+    { from: "crk", to: "clip", qty: 3 },
+    { from: "crk", to: "shaft", qty: 7 }
+  ]
+});
+window.marks = {};
+window.h = holon.mount(document.getElementById("shared"), tree, { marks: window.marks });
+
+// The same logical id, hand-written, with a different note per occurrence.
+window.manual = holon.mount(document.getElementById("manual"), {
+  id: "root", name: "Root", children: [
+    { id: "left", name: "Left", children: [
+      { id: "part", name: "Part", value: 1, img: "../demo-img/piston.jpg", note: "left occurrence" }
+    ]},
+    { id: "right", name: "Right", children: [
+      { id: "part", name: "Part", value: 1, img: "../demo-img/ring.jpg", note: "right occurrence" }
+    ]}
+  ]
+}, { hash: false });
+</script>
+</body>
+</html>
