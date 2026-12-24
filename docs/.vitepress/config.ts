@@ -168,6 +168,20 @@ const navJa = [
   { text: 'studiotico.com', link: 'https://studiotico.com' }
 ]
 
+// --- per-page language -----------------------------------------------------
+// One resolver for every language-driven surface: the served path of a
+// page (sourceMap two-stage match, exactly as PairLink / LangNav do it)
+// looked up in langMap. Returns undefined for pages the pair map does
+// not cover (e.g. the 404 page), which keep the English default.
+function pageLang(rel: string): 'en' | 'ja' | undefined {
+  const servedRel = sourceMap[rel] ?? rel
+  for (const langs of Object.values(langMap)) {
+    if (langs.en === servedRel || langs.en === rel) return 'en'
+    if (langs.ja === servedRel || langs.ja === rel) return 'ja'
+  }
+  return undefined
+}
+
 export default defineConfig({
   base: '/holon/',
   title: 'holon',
@@ -183,6 +197,18 @@ export default defineConfig({
     // carries it. The outside static pages (playground) do not.
     ['script', { type: 'module', src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token": "19c172fd8ada47ccb23fe0aa09e2aa4d"}' }]
   ],
+  // Per-page <html lang>: VitePress renders the tag from the single
+  // site lang, so transformPageData alone cannot vary it; stamp each
+  // page's real language (from pageLang, the pair-map source) onto
+  // pageData and rewrite the tag in transformHtml at build time.
+  transformPageData(pageData) {
+    const lang = pageLang(pageData.relativePath)
+    if (lang) return { lang }
+  },
+  transformHtml(code, _id, ctx) {
+    const lang = pageLang(ctx.pageData.relativePath)
+    if (lang) return code.replace(/<html lang="[^"]*"/, '<html lang="' + lang + '"')
+  },
   themeConfig: {
     logo: { light: '/logo-proto/A3_primary.svg', dark: '/logo-proto/A3_reversed.svg' },
     search: { provider: 'local' },
