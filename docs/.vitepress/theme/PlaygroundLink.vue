@@ -6,7 +6,7 @@
     class="vp-external-link-icon lang-nav-playground"
     :class="screenMenu ? 'screen' : 'bar'"
     @click="closeScreen?.()"
-    ><span>Playground</span></a
+    ><span>{{ text }}</span></a
   >
 </template>
 <script setup lang="ts">
@@ -27,24 +27,35 @@ const closeScreen = inject<(() => void) | null>('close-screen', null)
 // and SSG renders each page with its own language's link.
 type LangMap = Record<string, { en?: string; ja?: string }>
 
-const href = computed(() => {
+const lang = computed<'en' | 'ja'>(() => {
   const rel = page.value.relativePath
   const t = theme.value as {
     langMap?: LangMap
     sourceMap?: Record<string, string>
   }
   const servedRel = t.sourceMap?.[rel] ?? rel
-  let lang: 'en' | 'ja' = 'en'
+  let found: 'en' | 'ja' = 'en'
   outer: for (const langs of Object.values(t.langMap ?? {})) {
     for (const l of ['en', 'ja'] as const) {
       if (langs[l] === servedRel || langs[l] === rel) {
-        lang = l
+        found = l
         break outer
       }
     }
   }
-  return lang === 'en'
+  return found
+})
+
+const href = computed(() =>
+  lang.value === 'en'
     ? 'https://taisukey.github.io/holon/playground.en.html'
     : 'https://taisukey.github.io/holon/playground.html'
-})
+)
+
+// The label follows the same resolution: Japanese pages get the
+// katakana form プレイグラウンド (the site's Japanese pages name the
+// destination only in English, so there is no site wording to reuse).
+const text = computed(() =>
+  lang.value === 'ja' ? 'プレイグラウンド' : 'Playground'
+)
 </script>

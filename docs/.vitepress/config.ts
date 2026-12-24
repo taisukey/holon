@@ -143,6 +143,31 @@ const sidebarByKey: Record<string, typeof sidebarEn> = {}
   for (const [key, sidebar] of entries) sidebarByKey[key] = sidebar
 }
 
+// --- per-language nav ------------------------------------------------------
+// The top nav is a single global array in VitePress, so the per-language
+// variants live here as custom fields and LangNav.vue (theme) swaps
+// theme.nav reactively by the current page's language. Only the labels
+// differ: Japanese pages get Japanese labels — Demo is the site's own
+// word デモ (the Japanese sidebar's wording), Home takes the plain
+// katakana form ホーム. The Playground item is a component in both
+// variants: it resolves its own label and target per page language.
+// Demo exists only as the Japanese page, so its target is /demo.html
+// in both variants, exactly as the single nav had it. The plain `nav`
+// in themeConfig below stays as the fallback for pages the pair map
+// does not cover (e.g. the 404 page).
+const navEn = [
+  { text: 'Home', link: 'https://taisukey.github.io/' },
+  { text: 'Demo', link: '/demo.html' },
+  { component: 'PlaygroundLink' },
+  { text: 'studiotico.com', link: 'https://studiotico.com' }
+]
+const navJa = [
+  { text: 'ホーム', link: 'https://taisukey.github.io/' },
+  { text: 'デモ', link: '/demo.html' },
+  { component: 'PlaygroundLink' },
+  { text: 'studiotico.com', link: 'https://studiotico.com' }
+]
+
 export default defineConfig({
   base: '/holon/',
   title: 'holon',
@@ -165,6 +190,8 @@ export default defineConfig({
     // path table, built above and read by PairLink.
     langMap,
     sourceMap,
+    navEn,
+    navJa,
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
