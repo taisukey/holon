@@ -28,3 +28,11 @@
 /* language switcher at the top of the sidebar */
 .side-lang{ padding:0 0 6px; }
 .side-lang .pair-link{ margin:0; }
+
+/* per-language Playground nav link (a NavItemComponent, see config.ts):
+   the bar form matches VPNavBarMenuLink, the screen form matches
+   VPNavScreenMenuLink, whose scoped styles do not reach this component */
+.lang-nav-playground.bar{ display:flex; align-items:center; padding:0 12px; line-height:var(--vp-nav-height); font-size:14px; font-weight:500; color:var(--vp-c-text-1); transition:color .25s; }
+.lang-nav-playground.bar:hover{ color:var(--vp-c-brand-1); }
+.lang-nav-playground.screen{ display:block; border-bottom:1px solid var(--vp-c-divider); padding:12px 0 11px; line-height:24px; font-size:14px; font-weight:500; color:var(--vp-c-text-1); transition:border-color .25s,color .25s; }
+.lang-nav-playground.screen:hover{ color:var(--vp-c-brand-1); }

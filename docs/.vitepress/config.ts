@@ -96,9 +96,9 @@ const sidebarEn = [
     text: 'holon',
     items: [
       { text: 'Top — README', link: '/' },
-      { text: 'Photo demo', link: '/demo-photo.html' },
-      { text: 'Meeting sample', link: '/sample-meeting.html' },
-      { text: 'Fridge sample', link: '/sample-fridge.html' }
+      { text: 'Photo demo', link: '/demo-photo.en.html' },
+      { text: 'Meeting sample', link: '/sample-meeting.en.html' },
+      { text: 'Fridge sample', link: '/sample-fridge.en.html' }
     ]
   },
   {
@@ -168,7 +168,11 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
-      { text: 'Playground', link: 'https://taisukey.github.io/holon/playground.html' },
+      // The Playground pair lives outside VitePress (a static page,
+      // full URL so the router does not intercept it); its language
+      // follows the current page, so the item is a component that
+      // picks playground.html / playground.en.html per page.
+      { component: 'PlaygroundLink' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
     sidebar: sidebarByKey
