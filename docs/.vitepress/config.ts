@@ -26,7 +26,8 @@ const servedPath = (rel: string) => REWRITES[rel] ?? rel
 // an ".en" sibling, English otherwise. Two explicit exceptions, both
 // documented in the old PairLink: the entrance pair spans two stems
 // (index.md is the English README face, README.ja.md its Japanese
-// pair), and demo.md is a Japanese-only page with no pair at all.
+// pair), and demo.md was a Japanese-only page until its English
+// pair (demo.en.md) was added on 2026-12-24.
 // Values in the map are served paths (rewrites applied), so PairLink
 // links and sidebar keys use the URLs the pages are actually on.
 // PairLink reads this map to offer only the languages a page exists in.
@@ -96,6 +97,7 @@ const sidebarEn = [
     text: 'holon',
     items: [
       { text: 'Top — README', link: '/' },
+      { text: 'Demo', link: '/demo.en.html' },
       { text: 'Photo demo', link: '/demo-photo.en.html' },
       { text: 'Meeting sample', link: '/sample-meeting.en.html' },
       { text: 'Fridge sample', link: '/sample-fridge.en.html' }
@@ -151,13 +153,13 @@ const sidebarByKey: Record<string, typeof sidebarEn> = {}
 // word デモ (the Japanese sidebar's wording), Home takes the plain
 // katakana form ホーム. The Playground item is a component in both
 // variants: it resolves its own label and target per page language.
-// Demo exists only as the Japanese page, so its target is /demo.html
-// in both variants, exactly as the single nav had it. The plain `nav`
+// Demo has an English pair (demo.en.md), so the English nav targets
+// /demo.en.html and the Japanese nav /demo.html; the plain `nav`
 // in themeConfig below stays as the fallback for pages the pair map
 // does not cover (e.g. the 404 page).
 const navEn = [
   { text: 'Home', link: 'https://taisukey.github.io/' },
-  { text: 'Demo', link: '/demo.html' },
+  { text: 'Demo', link: '/demo.en.html' },
   { component: 'PlaygroundLink' },
   { text: 'studiotico.com', link: 'https://studiotico.com' }
 ]
