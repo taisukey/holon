@@ -243,7 +243,7 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 - [ohgi](https://github.com/taisukey/ohgi) — 同じ木のサンバースト／icicle 表示
 - holon — どの部分も全体になれる木の探索 （この repo）
 - [chatmap](https://github.com/taisukey/chatmap) — チャットのスレッドを地図にするスキル
-- 文法そのもの：[keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.md) — 言葉での仕様。JSON Schema と適合の案内もここから辿れます。
+- 文法そのもの：[keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.html) — 言葉での仕様。JSON Schema と適合の案内もここから辿れます。
 
 
 ## ライセンス
