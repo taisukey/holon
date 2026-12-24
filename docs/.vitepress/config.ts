@@ -1,9 +1,148 @@
 import { defineConfig } from 'vitepress'
+import { readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-// holon Pages, built with VitePress (migration branch).
+// holon Pages, built with VitePress.
 // Language scheme: filename pairs, no locale routing —
 // demo-photo.md -> demo-photo.html (JA), demo-photo.en.md -> demo-photo.en.html (EN),
 // so every URL stays exactly as it was before the migration.
+
+const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+// The repo's own docs (csv-format / logo / measured) sit at the root
+// of this VitePress tree; rewrites keep their pages at their
+// long-standing /docs/ URLs without moving the source files.
+const REWRITES: Record<string, string> = {
+  'csv-format.md': 'docs/csv-format.md',
+  'logo.md': 'docs/logo.md',
+  'measured.md': 'docs/measured.md'
+}
+const servedPath = (rel: string) => REWRITES[rel] ?? rel
+
+// --- language pair map ---------------------------------------------------
+// A page's language is derived from the actual set of source files,
+// never from the filename alone: the bare stem is Japanese when it has
+// an ".en" sibling, English otherwise. Two explicit exceptions, both
+// documented in the old PairLink: the entrance pair spans two stems
+// (index.md is the English README face, README.ja.md its Japanese
+// pair), and demo.md is a Japanese-only page with no pair at all.
+// Values in the map are served paths (rewrites applied), so PairLink
+// links and sidebar keys use the URLs the pages are actually on.
+// PairLink reads this map to offer only the languages a page exists in.
+const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
+const LANG_OVERRIDE: Record<string, 'en' | 'ja'> = { demo: 'ja' }
+
+function scanMarkdown(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (EXCLUDED_DIRS.has(name)) continue
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) scanMarkdown(full, out)
+    else if (name.endsWith('.md'))
+      out.push(relative(srcDir, full).split('\\').join('/'))
+  }
+  return out
+}
+
+type LangMap = Record<string, { en?: string; ja?: string }>
+const langMap: LangMap = {}
+const bareFiles: string[] = []
+for (const rel of scanMarkdown(srcDir)) {
+  const suffixed = rel.match(/^(.*)\.(ja|en)\.md$/)
+  if (suffixed) {
+    ;(langMap[suffixed[1]] ??= {})[suffixed[2] as 'en' | 'ja'] =
+      servedPath(rel)
+  } else {
+    bareFiles.push(rel)
+  }
+}
+for (const rel of bareFiles) {
+  const stem = rel.replace(/\.md$/, '')
+  const entry = (langMap[stem] ??= {})
+  // A bare file next to a ".en" sibling is the Japanese page; a bare
+  // file with no pair is English unless overridden above (demo).
+  if (entry.en && !entry.ja) entry.ja = servedPath(rel)
+  else if (!entry.en && !entry.ja) {
+    entry[LANG_OVERRIDE[stem] ?? 'en'] = servedPath(rel)
+  } else if (!entry.en) {
+    entry.en = servedPath(rel)
+  }
+}
+// The entrance exception: index.md (EN) and README.ja.md (JA) are one
+// pair across two stems. Fold them into a single entry so the switcher
+// offers both on both pages; the sidebar keys below are generated from
+// the entry's values, so both URLs still resolve to their sidebars.
+if (langMap['index']?.en && langMap['README']?.ja) {
+  langMap['index'].ja = langMap['README'].ja
+  delete langMap['README']
+}
+
+// PairLink matches page.relativePath (a source path) against the map's
+// served paths; this source -> served table bridges the rewritten docs.
+const sourceMap: Record<string, string> = { ...REWRITES }
+
+// --- per-language sidebars -----------------------------------------------
+// The same sections and items as the old single sidebar, split by
+// language: a page lists only pages of its own language. The Docs
+// section is English only (those pages have no Japanese pair), so the
+// Japanese sidebar has the holon section alone.
+// VitePress resolves the multi-sidebar object by '/'-segment count and,
+// among keys of equal length, in config order (first prefix match wins),
+// so keys are emitted longest-first within each segment group: suffixed
+// keys ('/demo-photo.en') precede the bare stem keys they would also
+// prefix-match, and '/demo-photo' precedes '/demo'.
+const sidebarEn = [
+  {
+    text: 'holon',
+    items: [
+      { text: 'Top — README', link: '/' },
+      { text: 'Photo demo', link: '/demo-photo.html' },
+      { text: 'Meeting sample', link: '/sample-meeting.html' },
+      { text: 'Fridge sample', link: '/sample-fridge.html' }
+    ]
+  },
+  {
+    text: 'Docs',
+    items: [
+      { text: 'CSV format', link: '/docs/csv-format' },
+      { text: 'Measured, not promised', link: '/docs/measured' },
+      { text: 'Logo', link: '/docs/logo' },
+      { text: 'Accessibility', link: '/ACCESSIBILITY' },
+      { text: 'Changelog', link: '/CHANGELOG' },
+      { text: 'Security', link: '/SECURITY' }
+    ]
+  }
+]
+const sidebarJa = [
+  {
+    text: 'holon',
+    items: [
+      { text: '日本語 README', link: '/README.ja' },
+      { text: 'デモ', link: '/demo' },
+      { text: '写真デモ', link: '/demo-photo' },
+      { text: '会議の見本', link: '/sample-meeting' },
+      { text: '冷蔵庫の見本', link: '/sample-fridge' }
+    ]
+  }
+]
+
+const sidebarByKey: Record<string, typeof sidebarEn> = {}
+{
+  const entries: [string, typeof sidebarEn][] = []
+  for (const langs of Object.values(langMap)) {
+    if (langs.en) entries.push(['/' + langs.en.replace(/\.md$/, ''), sidebarEn])
+    if (langs.ja) entries.push(['/' + langs.ja.replace(/\.md$/, ''), sidebarJa])
+  }
+  // The entrance's route is '/', which no stem key prefix-matches; the
+  // bare '/' key is its catch-all and sorts last (fewest segments).
+  entries.push(['/', sidebarEn])
+  entries.sort((a, b) => {
+    const seg = b[0].split('/').length - a[0].split('/').length
+    return seg !== 0 ? seg : b[0].length - a[0].length
+  })
+  for (const [key, sidebar] of entries) sidebarByKey[key] = sidebar
+}
+
 export default defineConfig({
   base: '/holon/',
   title: 'holon',
@@ -11,14 +150,7 @@ export default defineConfig({
   // Markdown under public/ is verbatim cargo (it preserves the .md
   // URLs), never a page source.
   srcExclude: ['public/**/*.md'],
-  // The repo's own docs (csv-format / logo / measured) sit at the root
-  // of this VitePress tree; rewrites keep their pages at their
-  // long-standing /docs/ URLs without moving the source files.
-  rewrites: {
-    'csv-format.md': 'docs/csv-format.md',
-    'logo.md': 'docs/logo.md',
-    'measured.md': 'docs/measured.md'
-  },
+  rewrites: REWRITES,
   head: [
     ['link', { rel: 'icon', href: '/holon/logo-proto/F3_favicon.svg', type: 'image/svg+xml' }],
     // Cloudflare Web Analytics — the same beacon (same token) trialled
@@ -29,38 +161,16 @@ export default defineConfig({
   themeConfig: {
     logo: { light: '/logo-proto/A3_primary.svg', dark: '/logo-proto/A3_reversed.svg' },
     search: { provider: 'local' },
+    // Custom fields: the language pair map and the source -> served
+    // path table, built above and read by PairLink.
+    langMap,
+    sourceMap,
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
       { text: 'Playground', link: '/playground.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
-    sidebar: [
-      {
-        text: 'holon',
-        items: [
-          { text: 'Top — README', link: '/' },
-          { text: '日本語 README', link: '/README.ja' },
-          { text: 'デモ', link: '/demo' },
-          { text: 'Photo demo', link: '/demo-photo.html' },
-          { text: '写真デモ', link: '/demo-photo' },
-          { text: 'Meeting sample', link: '/sample-meeting.html' },
-          { text: '会議の見本', link: '/sample-meeting' },
-          { text: 'Fridge sample', link: '/sample-fridge.html' },
-          { text: '冷蔵庫の見本', link: '/sample-fridge' }
-        ]
-      },
-      {
-        text: 'Docs',
-        items: [
-          { text: 'CSV format', link: '/docs/csv-format' },
-          { text: 'Measured, not promised', link: '/docs/measured' },
-          { text: 'Logo', link: '/docs/logo' },
-          { text: 'Accessibility', link: '/ACCESSIBILITY' },
-          { text: 'Changelog', link: '/CHANGELOG' },
-          { text: 'Security', link: '/SECURITY' }
-        ]
-      }
-    ]
+    sidebar: sidebarByKey
   }
 })

@@ -2,28 +2,55 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 
-const { page } = useData()
+const { page, theme } = useData()
 
-// Filename-pair language scheme (no locale routing, URLs unchanged).
-// holon: the bare stem is Japanese, the .en stem is English —
-// demo-photo.md (JA) <-> demo-photo.en.md (EN),
-// sample-meeting.md (JA) <-> sample-meeting.en.md (EN).
-// The entrance is the exception: index.md (EN, the README face) <-> README.ja.md (JA).
-// Pages without a pair (demo, the docs/ guides) do not use this component.
-const pair = computed(() => {
+// Language switcher for the filename-pair scheme (no locale routing,
+// URLs unchanged). Which languages the current page exists in comes
+// from theme.langMap, which config.ts builds from the actual source
+// files — only languages whose file is really there are offered, so a
+// page with no pair (demo, Japanese only; the docs/ guides, English
+// only) shows its own language alone instead of a dead link. The
+// entrance exception (index.md EN <-> README.ja.md JA) is folded into
+// one map entry in config.ts. Map values are served paths, so the
+// rewritten docs (csv-format / logo / measured) are matched through
+// theme.sourceMap when relativePath is still the source path.
+type LangMap = Record<string, { en?: string; ja?: string }>
+const LABELS = { en: 'English', ja: '日本語' } as const
+
+const entries = computed(() => {
   const rel = page.value.relativePath
-  if (rel === 'index.md') return { current: 'en' as const, href: withBase('/README.ja.html') }
-  if (rel === 'README.ja.md') return { current: 'ja' as const, href: withBase('/index.html') }
-  const en = rel.match(/^(.*)\.en\.md$/)
-  if (en) return { current: 'en' as const, href: withBase('/' + en[1] + '.html') }
-  const bare = rel.replace(/\.md$/, '')
-  return { current: 'ja' as const, href: withBase('/' + bare + '.en.html') }
+  const t = theme.value as {
+    langMap?: LangMap
+    sourceMap?: Record<string, string>
+  }
+  const map = t.langMap ?? {}
+  const servedRel = t.sourceMap?.[rel] ?? rel
+  for (const langs of Object.values(map)) {
+    for (const lang of ['en', 'ja'] as const) {
+      if (langs[lang] === servedRel || langs[lang] === rel) {
+        return (['en', 'ja'] as const)
+          .filter((l) => langs[l])
+          .map((l) => ({
+            lang: l,
+            label: LABELS[l],
+            current: l === lang,
+            href: withBase(
+              '/' + (langs[l] as string).replace(/\.md$/, '.html')
+            )
+          }))
+      }
+    }
+  }
+  return []
 })
 </script>
 
 <template>
-  <p class="pair-link">
-    <template v-if="pair.current === 'en'"><b>English</b> · <a :href="pair.href">日本語</a></template>
-    <template v-else><a :href="pair.href">English</a> · <b>日本語</b></template>
+  <p v-if="entries.length" class="pair-link">
+    <template v-for="(e, i) in entries" :key="e.lang">
+      <span v-if="i"> · </span
+      ><b v-if="e.current">{{ e.label }}</b
+      ><a v-else :href="e.href">{{ e.label }}</a>
+    </template>
   </p>
 </template>
