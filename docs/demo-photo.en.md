@@ -52,7 +52,7 @@ html[data-sttheme="dark"] .pg-demo-photo.en pre {background:#1d1d1f;color:#e8e8e
   Put a photo in the CSV <code>img</code> column, a part page in <code>href</code>, and a memo in <code>note</code>,
   and they become the centre photo, list thumbnails, and a quick view with the whole photo and a part-page button.
   Photo credits are in demo-img/CREDITS.md.</p>
-  <p class="lead">Sample data: <a href="sample-bom.en.csv" download>sample-bom.en.csv</a> / <a href="sample-bom.en.json" download>sample-bom.en.json</a> (switching and downloads are also in the <a href="playground.en.html">Playground</a>)</p>
+  <p class="lead">Sample data: <a href="sample-bom.en.csv" download>sample-bom.en.csv</a> / <a href="sample-bom.en.json" download>sample-bom.en.json</a> (switching and downloads are also in the <a href="https://taisukey.github.io/holon/playground.en.html">Playground</a>)</p>
   <p class="lead" style="font-size:12px">Photos: engine — photobeppus, CC BY-SA 2.0 / piston — Studio Tico (from the Partline project files) / ring and gasket — Honda CB77 Restoration, CC BY 2.0 / bearing — Massimiliano Lincetto, CC BY-SA 3.0 / crankshaft — Gwafton, CC BY-SA 3.0 / connecting rod — public domain (scan: Andy Dingley) / cylinder and head — public domain (Kallemax) / piston pin — Simiprof, CC0 / circlip — Hannes Grobe, CC BY-SA 2.5 / case — Sean Steven Philipp, CC BY-SA 3.0. See demo-img/CREDITS.md for details.</p>
   <p class="lead">keifu family · drill in — for the whole composition at a glance, see <a href="https://github.com/taisukey/ohgi">ohgi</a>; for multi-parent lineage, see <a href="https://github.com/taisukey/keifu">keifu</a>.</p>
   <div id="stage"></div>

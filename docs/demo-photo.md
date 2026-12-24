@@ -52,7 +52,7 @@ html[data-sttheme="dark"] .pg-demo-photo pre {background:#1d1d1f;color:#e8e8ea}
   CSV の <code>img</code> 列に写真ファイル名、<code>href</code> 列に部品ページ、<code>note</code> 列にメモを書くと、
   中心の写真・一覧のサムネイル・「すぐ見る」（拡大写真＋部品ページのボタン）になります。
   写真の出典は demo-img/CREDITS.md にまとめています。</p>
-  <p class="lead">サンプルデータ：<a href="sample-bom.csv" download>sample-bom.csv</a>／<a href="sample-bom.json" download>sample-bom.json</a>（切り替えとダウンロードは <a href="playground.html">Playground</a> にもあります）</p>
+  <p class="lead">サンプルデータ：<a href="sample-bom.csv" download>sample-bom.csv</a>／<a href="sample-bom.json" download>sample-bom.json</a>（切り替えとダウンロードは <a href="https://taisukey.github.io/holon/playground.html">Playground</a> にもあります）</p>
   <p class="lead" style="font-size:12px">写真：エンジン — photobeppus, CC BY-SA 2.0／ピストン — Studio Tico（Partline の資料から）／リング・ガスケット — Honda CB77 Restoration, CC BY 2.0／ベアリング — Massimiliano Lincetto, CC BY-SA 3.0／クランク — Gwafton, CC BY-SA 3.0／コンロッド — Public domain（走査：Andy Dingley）／シリンダー・ヘッド — Public domain（Kallemax）／ピストンピン — Simiprof, CC0／サークリップ — Hannes Grobe, CC BY-SA 2.5／ケース — Sean Steven Philipp, CC BY-SA 3.0。詳細は demo-img/CREDITS.md を参照してください。</p>
   <p class="lead">keifu 一家 · 潜って調べる — 全体の構成を一瞥するのは <a href="https://github.com/taisukey/ohgi">ohgi</a>、複数の親を持つ系譜は <a href="https://github.com/taisukey/keifu">keifu</a> の席です。</p>
   <div id="stage"></div>
