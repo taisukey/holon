@@ -30,6 +30,7 @@ export default defineConfig({
     logo: { light: '/logo-proto/A3_primary.svg', dark: '/logo-proto/A3_reversed.svg' },
     search: { provider: 'local' },
     nav: [
+      { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
       { text: 'Playground', link: '/playground.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
