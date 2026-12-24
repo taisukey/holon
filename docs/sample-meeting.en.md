@@ -60,7 +60,7 @@ html[data-sttheme="dark"] .pg-sample-meeting.en pre {border:1px solid #333336}
 <pre style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;overflow:auto">const h = holon.mount(el, tree, {
   onFocus: (id, node) =&gt; drawIsoLayers(node) // drawn on the page side
 });</pre>
-<p>Sibling samples: <a href="https://taisukey.github.io/ohgi/sample-meeting.en.html">ohgi (see the whole at a glance)</a> / <a href="https://taisukey.github.io/keifu-tui/sample-meeting.en.html">keifu-tui (terminal)</a> / <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.en.html">chatmap (lineage)</a></p>
+<p>Sibling samples: <a href="https://taisukey.github.io/ohgi/sample-meeting.en.html" target="_blank" rel="noreferrer">ohgi (see the whole at a glance)</a> / <a href="https://taisukey.github.io/keifu-tui/sample-meeting.en.html" target="_blank" rel="noreferrer">keifu-tui (terminal)</a> / <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.en.html" target="_blank" rel="noreferrer">chatmap (lineage)</a></p>
 <p>The data is fictional. [unknown] is a transcript gap, kept rather than dropped.</p>
 </div>
 

@@ -16,7 +16,7 @@ title: "holon サンプル：冷蔵庫の中身（架空データ）"
 
 
 
-<p>兄弟サンプル：<a href="https://taisukey.github.io/ohgi/sample-meeting.html">ohgi</a> ／ <a href="./sample-meeting.html">会議サンプル</a></p>
+<p>兄弟サンプル：<a href="https://taisukey.github.io/ohgi/sample-meeting.html" target="_blank" rel="noreferrer">ohgi</a> ／ <a href="./sample-meeting.html">会議サンプル</a></p>
 <p>データは架空です。写真：冷蔵庫 CC0、魚 CC BY-SA 3.0（Wikimedia Commons）。</p>
 </div>
 

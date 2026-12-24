@@ -16,7 +16,7 @@ title: "holon sample: inside the fridge (fictional data)"
 
 
 
-<p>Sibling samples: <a href="https://taisukey.github.io/ohgi/sample-meeting.en.html">ohgi</a> / <a href="./sample-meeting.en.html">meeting sample</a></p>
+<p>Sibling samples: <a href="https://taisukey.github.io/ohgi/sample-meeting.en.html" target="_blank" rel="noreferrer">ohgi</a> / <a href="./sample-meeting.en.html">meeting sample</a></p>
 <p>The data is fictional. Photos: fridge CC0, fish CC BY-SA 3.0 (Wikimedia Commons).</p>
 </div>
 

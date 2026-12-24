@@ -62,7 +62,7 @@ html[data-sttheme="dark"] .pg-sample-meeting pre {border:1px solid #333336}
   strings: holon.jaStrings,
   onFocus: (id, node) =&gt; drawIsoLayers(node) // ページ側で描く
 });</pre>
-<p>兄弟サンプル：<a href="https://taisukey.github.io/ohgi/sample-meeting.html">ohgi（ひと目で見渡す）</a> ／ <a href="https://taisukey.github.io/keifu-tui/sample-meeting.html">keifu-tui（端末）</a> ／ <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.html">chatmap（来歴）</a></p>
+<p>兄弟サンプル：<a href="https://taisukey.github.io/ohgi/sample-meeting.html" target="_blank" rel="noreferrer">ohgi（ひと目で見渡す）</a> ／ <a href="https://taisukey.github.io/keifu-tui/sample-meeting.html" target="_blank" rel="noreferrer">keifu-tui（端末）</a> ／ <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.html" target="_blank" rel="noreferrer">chatmap（来歴）</a></p>
 <p>データは架空です。［不明］は文字起こしの欠落で、消さずに残してあります。</p>
 </div>
 
