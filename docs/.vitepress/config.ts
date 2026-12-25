@@ -16,7 +16,10 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REWRITES: Record<string, string> = {
   'csv-format.md': 'docs/csv-format.md',
   'logo.md': 'docs/logo.md',
-  'measured.md': 'docs/measured.md'
+  'measured.md': 'docs/measured.md',
+  'csv-format.ja.md': 'docs/csv-format.ja.md',
+  'logo.ja.md': 'docs/logo.ja.md',
+  'measured.ja.md': 'docs/measured.ja.md'
 }
 const servedPath = (rel: string) => REWRITES[rel] ?? rel
 
@@ -127,11 +130,11 @@ const sidebarJa = [
     ]
   },
   {
-    text: 'Docs',
+    text: 'ドキュメント',
     items: [
-      { text: 'CSV形式', link: '/docs/csv-format' },
-      { text: '実測の記録', link: '/docs/measured' },
-      { text: 'ロゴ', link: '/docs/logo' },
+      { text: 'CSV形式', link: '/docs/csv-format.ja' },
+      { text: '実測の記録', link: '/docs/measured.ja' },
+      { text: 'ロゴ', link: '/docs/logo.ja' },
       { text: 'アクセシビリティ', link: '/ACCESSIBILITY.ja' },
       { text: '変更履歴', link: '/CHANGELOG.ja' },
       { text: 'セキュリティ', link: '/SECURITY.ja' }
