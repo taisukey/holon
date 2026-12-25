@@ -45,7 +45,7 @@ html[data-sttheme="dark"] .pg-demo-photo.en pre {background:#1d1d1f;color:#e8e8e
 <div class="pg pg-demo-photo.en">
 <main>
 
-<div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
+
   <h1>holon — photo BOM (loaded from CSV)</h1>
   <PairLink />
   <p class="lead">This demo loads the CSV below (<a href="sample-bom.en.csv">sample-bom.en.csv</a>) as it is.

@@ -1,4 +1,3 @@
-try{var t=localStorage.getItem("stico-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.style.colorScheme=t;document.documentElement.setAttribute("data-sttheme",t);}catch(e){}
 
 var csv = document.getElementById("csv").textContent =
     "id,parent,name,value,img,href,note\n" +
@@ -38,16 +37,11 @@ var csv = document.getElementById("csv").textContent =
   })();
 
 (function () {
-  var b = document.getElementById("stThemeBtn");
-  if (!b) return;
-  b.hidden = false;
-  function cur() { return document.documentElement.getAttribute("data-sttheme") || "light"; }
-  b.setAttribute("aria-pressed", cur() === "dark" ? "true" : "false");
-  b.onclick = function () {
-    var n = cur() === "dark" ? "light" : "dark";
-    document.documentElement.style.colorScheme = n;
-    document.documentElement.setAttribute("data-sttheme", n);
-    try { localStorage.setItem("stico-theme", n); } catch (e) {}
-    b.setAttribute("aria-pressed", n === "dark" ? "true" : "false");
-  };
+  function sync() {
+    var t = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    document.documentElement.style.colorScheme = t;
+    document.documentElement.setAttribute("data-sttheme", t);
+  }
+  sync();
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 })();

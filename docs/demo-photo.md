@@ -45,7 +45,7 @@ html[data-sttheme="dark"] .pg-demo-photo pre {background:#1d1d1f;color:#e8e8ea}
 <div class="pg pg-demo-photo">
 <main>
 
-<div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="テーマを切り替える" title="テーマを切り替える"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
+
   <h1>holon — 写真つき BOM（CSV から読み込み）</h1>
   <PairLink />
   <p class="lead">下の CSV（<a href="sample-bom.csv">sample-bom.csv</a>）をそのまま読み込んだデモです。

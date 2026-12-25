@@ -49,7 +49,7 @@ html[data-sttheme="dark"] .pg-sample-meeting pre {border:1px solid #333336}
 
 <div class="pg pg-sample-meeting">
 <div class="sg-head">
-<div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="テーマを切り替える" title="テーマを切り替える"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></div><PairLink />
+</div><PairLink />
 <h1>会議を潜る ― holon サンプル（架空データ）</h1>
 <p>holon は keifu 一家の「潜って調べる」道具です。部分を押すと、その部分が全体になります。</p>
 <p>会議→議題→発話→引用と潜れます。決定「発売日は金曜」は2つの会議に再登場します。押すと、使われている場所が全部並び、飛べます。値は発話の秒数です。</p>

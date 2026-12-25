@@ -49,7 +49,7 @@ html[data-sttheme="dark"] .pg-sample-meeting.en pre {border:1px solid #333336}
 
 <div class="pg pg-sample-meeting.en">
 <div class="sg-head">
-<div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></div><PairLink />
+</div><PairLink />
 <h1>Drill into meetings — holon sample (fictional data)</h1>
 <p>holon is the keifu family tool for drilling in. Click a part, and that part becomes the whole.</p>
 <p>Drill from meeting to agenda item to utterance to quotation. The decision "Launch on Friday" reappears in two meetings. Click it to list every place it is used, and jump there. Values are utterance seconds.</p>
