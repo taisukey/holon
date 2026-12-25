@@ -127,13 +127,13 @@ const sidebarJa = [
     ]
   },
   {
-    text: 'Docs（英語）',
+    text: 'Docs',
     items: [
       { text: 'CSV形式', link: '/docs/csv-format' },
       { text: '実測の記録', link: '/docs/measured' },
       { text: 'ロゴ', link: '/docs/logo' },
-      { text: 'アクセシビリティ', link: '/ACCESSIBILITY' },
-      { text: '変更履歴', link: '/CHANGELOG' },
+      { text: 'アクセシビリティ', link: '/ACCESSIBILITY.ja' },
+      { text: '変更履歴', link: '/CHANGELOG.ja' },
       { text: 'セキュリティ', link: '/SECURITY.ja' }
     ]
   }
