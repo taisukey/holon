@@ -199,6 +199,22 @@ function pageLang(rel: string): 'en' | 'ja' | undefined {
 }
 
 export default defineConfig({
+
+  // Replace the default theme's sidebar with a copy whose
+  // visually-hidden aria label follows the page language
+  // (see theme/VPSidebar.vue and theme/page-lang.ts).
+  vite: {
+    resolve: {
+      alias: [
+        {
+          find: /^.*\/VPSidebar\.vue$/,
+          replacement: fileURLToPath(
+            new URL('./theme/VPSidebar.vue', import.meta.url)
+          )
+        }
+      ]
+    }
+  },
   base: '/holon/',
   title: 'holon',
   description: 'keifu-family tree explorer: any part becomes the whole — one file, 13.7 KB gzipped, BOM rows, CSV and the keifu grammar in. Zero dependencies.',
