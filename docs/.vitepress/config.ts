@@ -85,8 +85,8 @@ const sourceMap: Record<string, string> = { ...REWRITES }
 // --- per-language sidebars -----------------------------------------------
 // The same sections and items as the old single sidebar, split by
 // language: a page lists only pages of its own language. The Docs
-// section is English only (those pages have no Japanese pair), so the
-// Japanese sidebar has the holon section alone.
+// section links to English pages (those pages have no Japanese pair);
+// the Japanese sidebar carries it too, labelled Docs（英語）.
 // VitePress resolves the multi-sidebar object by '/'-segment count and,
 // among keys of equal length, in config order (first prefix match wins),
 // so keys are emitted longest-first within each segment group: suffixed
@@ -124,6 +124,17 @@ const sidebarJa = [
       { text: '写真デモ', link: '/demo-photo' },
       { text: '会議の見本', link: '/sample-meeting' },
       { text: '冷蔵庫の見本', link: '/sample-fridge' }
+    ]
+  },
+  {
+    text: 'Docs（英語）',
+    items: [
+      { text: 'CSV形式', link: '/docs/csv-format' },
+      { text: '実測の記録', link: '/docs/measured' },
+      { text: 'ロゴ', link: '/docs/logo' },
+      { text: 'アクセシビリティ', link: '/ACCESSIBILITY' },
+      { text: '変更履歴', link: '/CHANGELOG' },
+      { text: 'セキュリティ', link: '/SECURITY.ja' }
     ]
   }
 ]
