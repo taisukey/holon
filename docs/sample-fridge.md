@@ -9,7 +9,6 @@ title: "holon サンプル：冷蔵庫の中身（架空データ）"
 </style>
 
 <div class="pg pg-sample-fridge">
-<PairLink />
 <h1>冷蔵庫の中身 ― holon サンプル（架空データ）</h1>
 <p>写真が先、図はその内訳です。冷蔵庫→置き場所→分類→品目と潜れます。値は重さ（グラム）で、自分の冷蔵庫に置き換えて考えられる単位です。</p>
 <div id="stage"></div>

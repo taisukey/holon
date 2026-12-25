@@ -47,7 +47,6 @@ html[data-sttheme="dark"] .pg-demo-photo.en pre {background:#1d1d1f;color:#e8e8e
 
 
   <h1>holon — photo BOM (loaded from CSV)</h1>
-  <PairLink />
   <p class="lead">This demo loads the CSV below (<a href="sample-bom.en.csv">sample-bom.en.csv</a>) as it is.
   Put a photo in the CSV <code>img</code> column, a part page in <code>href</code>, and a memo in <code>note</code>,
   and they become the centre photo, list thumbnails, and a quick view with the whole photo and a part-page button.

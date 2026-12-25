@@ -47,7 +47,6 @@ html[data-sttheme="dark"] .pg-demo-photo pre {background:#1d1d1f;color:#e8e8ea}
 
 
   <h1>holon — 写真つき BOM（CSV から読み込み）</h1>
-  <PairLink />
   <p class="lead">下の CSV（<a href="sample-bom.csv">sample-bom.csv</a>）をそのまま読み込んだデモです。
   CSV の <code>img</code> 列に写真ファイル名、<code>href</code> 列に部品ページ、<code>note</code> 列にメモを書くと、
   中心の写真・一覧のサムネイル・「すぐ見る」（拡大写真＋部品ページのボタン）になります。

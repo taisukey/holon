@@ -9,7 +9,6 @@ title: "holon sample: inside the fridge (fictional data)"
 </style>
 
 <div class="pg pg-sample-fridge.en">
-<PairLink />
 <h1>Inside the fridge — holon sample (fictional data)</h1>
 <p>The photo comes first; the chart is its breakdown. Drill from fridge to shelf to category to item. Values are weight in grams, a unit you can map to your own fridge.</p>
 <div id="stage"></div>

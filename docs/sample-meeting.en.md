@@ -49,7 +49,7 @@ html[data-sttheme="dark"] .pg-sample-meeting.en pre {border:1px solid #333336}
 
 <div class="pg pg-sample-meeting.en">
 <div class="sg-head">
-</div><PairLink />
+</div>
 <h1>Drill into meetings — holon sample (fictional data)</h1>
 <p>holon is the keifu family tool for drilling in. Click a part, and that part becomes the whole.</p>
 <p>Drill from meeting to agenda item to utterance to quotation. The decision "Launch on Friday" reappears in two meetings. Click it to list every place it is used, and jump there. Values are utterance seconds.</p>
