@@ -370,6 +370,31 @@ export default defineConfig({
     const lang = pageLang(ctx.pageData.relativePath)
     if (lang) return code.replace(/<html lang="[^"]*"/, '<html lang="' + lang + '"')
   },
+  // Body links into the family (anything under taisukey.github.io)
+  // open in the same tab. VitePress's link plugin adds target="_blank"
+  // to every external link that carries no target yet, and its client
+  // router leaves any link that HAS a target attribute alone -- so
+  // pre-setting target="_self" on family links before that rule
+  // renders them gives same-tab navigation with no router hijack.
+  // Links anywhere else keep the default new-tab behaviour.
+  markdown: {
+    config(md) {
+      const renderLinkOpen = md.renderer.rules.link_open
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        const href = token.attrGet('href') ?? ''
+        if (
+          href === 'https://taisukey.github.io' ||
+          href.startsWith('https://taisukey.github.io/')
+        ) {
+          token.attrSet('target', '_self')
+        }
+        return renderLinkOpen
+          ? renderLinkOpen(tokens, idx, options, env, self)
+          : self.renderToken(tokens, idx, options)
+      }
+    }
+  },
   themeConfig: {
     logo: { light: '/logo-proto/A3_primary.svg', dark: '/logo-proto/A3_reversed.svg' },
     search: { provider: 'local' },

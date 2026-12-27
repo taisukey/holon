@@ -1,7 +1,7 @@
 <template>
   <a
     :href="href"
-    target="_blank"
+    target="_self"
     rel="noreferrer"
     class="vp-external-link-icon lang-nav-playground"
     :class="screenMenu ? 'screen' : 'bar'"
