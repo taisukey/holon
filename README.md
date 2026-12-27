@@ -1,7 +1,5 @@
 [English](README.md) · [日本語](README.ja.md) <a href="https://deepwiki.com/taisukey/holon"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
-[← Studio Tico](https://taisukey.github.io/)
-
 <p align="center"><img src="logo-proto/E3_wordmark.svg" width="320" alt="holon — every part is a whole"></p>
 
 # holon
