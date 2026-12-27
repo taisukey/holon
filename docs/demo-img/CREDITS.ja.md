@@ -1,3 +1,9 @@
+---
+next:
+  text: '日本語 README'
+  link: '/README.ja'
+---
+
 # デモ画像のクレジット
 
 Wikimedia Commons の写真で、`demo-photo.html` で使います。

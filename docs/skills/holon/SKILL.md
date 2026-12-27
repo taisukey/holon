@@ -1,6 +1,9 @@
 ---
 name: holon
 description: Review the composition of a tree — a bill of materials (BOM), parts list, or any nested breakdown — by drilling in, where every part can become the whole and shares are re-measured against it, using the zero-dependency single-file holon sunburst. Use when the user wants to inspect what a part is made of, compare BOM revisions (diff), mark parts for a decision list, or import parent–child rows / CSV / keifu nodes-edges into an interactive chart with no build step.
+next:
+  text: 'Top — README'
+  link: '/'
 ---
 
 # holon
