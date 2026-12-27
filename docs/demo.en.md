@@ -7,7 +7,7 @@ title: "holon — every part, itself a whole"
 .pg-demo.en { margin: 0; background: #f7f7f8; color: #151516;
          font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; }
 .pg-demo.en .col { max-width: 680px; margin: 0 auto; padding: 28px 20px 48px; }
-.pg-demo.en h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .02em; }
+.pg-demo.en h1 { margin: 0 0 4px; letter-spacing: .02em; }
 .pg-demo.en .tag { color: #55555c; font-size: 13.5px; margin: 0 0 6px; line-height: 1.7; }
 .pg-demo.en .how { color: #55555c; font-size: 12.5px; margin: 0 0 18px; line-height: 1.7;
          border-left: 3px solid #151516; padding-left: 10px; }
@@ -37,7 +37,7 @@ title: "holon — every part, itself a whole"
 .pg-demo.en .st-themebtn svg {width:15px;height:15px;display:block}
 @media (max-width:560px) {.pg-demo.en .st-lockup .mark svg {height:44px}}
 @media (max-width:520px) {.pg-demo.en .col {padding:24px 20px}}
-.pg-demo.en h1 {font-size:15px;margin:18px 0 4px}
+.pg-demo.en h1 {margin:18px 0 4px}
 .pg-demo.en .tag, .pg-demo.en .how, .pg-demo.en .note, .pg-demo.en #log {color:var(--muted);font-size:13px;line-height:22px}
 .pg-demo.en .how {border-left:3px solid var(--ink)}
 .pg-demo.en footer .ficons {display:inline-flex;align-items:center}
