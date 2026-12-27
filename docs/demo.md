@@ -7,7 +7,7 @@ title: "holon — どの部分も、それ自体で全体になる"
 .pg-demo { margin: 0; background: #f7f7f8; color: #151516;
          font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; }
 .pg-demo .col { max-width: 680px; margin: 0 auto; padding: 28px 20px 48px; }
-.pg-demo h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .02em; }
+.pg-demo h1 { margin: 0 0 4px; letter-spacing: .02em; }
 .pg-demo .tag { color: #55555c; font-size: 13.5px; margin: 0 0 6px; line-height: 1.7; }
 .pg-demo .how { color: #55555c; font-size: 12.5px; margin: 0 0 18px; line-height: 1.7;
          border-left: 3px solid #151516; padding-left: 10px; }
@@ -37,7 +37,7 @@ title: "holon — どの部分も、それ自体で全体になる"
 .pg-demo .st-themebtn svg {width:15px;height:15px;display:block}
 @media (max-width:560px) {.pg-demo .st-lockup .mark svg {height:44px}}
 @media (max-width:520px) {.pg-demo .col {padding:24px 20px}}
-.pg-demo h1 {font-size:15px;margin:18px 0 4px}
+.pg-demo h1 {margin:18px 0 4px}
 .pg-demo .tag, .pg-demo .how, .pg-demo .note, .pg-demo #log {color:var(--muted);font-size:13px;line-height:22px}
 .pg-demo .how {border-left:3px solid var(--ink)}
 .pg-demo footer .ficons {display:inline-flex;align-items:center}
