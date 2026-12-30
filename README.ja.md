@@ -249,3 +249,5 @@ python3 tests/check_demo.py        # ほか tests/check_*.py も同様です
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
 
 `demo-img/` のサンプル写真は MIT ではありません。各写真は CC0、パブリックドメイン、CC BY、CC BY-SA のいずれかで、`demo-img/CREDITS.md` に記しています。
+
+保守は [Studio Tico](https://studiotico.com/) が行っています。

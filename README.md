@@ -331,3 +331,5 @@ MIT. See [LICENSE](LICENSE). Contributions are welcome — see
 
 The sample photos in `demo-img/` are not MIT: each is CC0, public
 domain, CC BY or CC BY-SA, as listed in `demo-img/CREDITS.md`.
+
+Maintained by [Studio Tico](https://studiotico.com/).
